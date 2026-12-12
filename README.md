@@ -6,6 +6,92 @@ A delivery rider can lose a working day to heavy rain, heat or severe pollution.
 
 **Checkpoint:** The core worker-to-payout journey has run in Chromium against Express and a real MongoDB replica set, including a run with the Python service stopped. It is not a claim of a completed P1 product, container deployment or public launch. See [the test record](TESTING.md) and [the phase checklist and decisions](DEVELOPMENT_LOG.md).
 
+## Quick start (hosted MongoDB, no Docker)
+
+**Requirements:** Node.js 22.12+, a MongoDB Atlas cluster, PowerShell.
+
+### Step 1 — Install dependencies
+
+```powershell
+npm ci --prefix backend
+npm ci --prefix frontend
+```
+
+### Step 2 — Configure environment
+
+```powershell
+node tools/init-env.mjs --hosted
+notepad .env
+```
+
+In the root `.env`, set:
+
+```
+MONGO_URI=<your Atlas connection string>
+MONGO_DB_NAME=zylocover_demo
+```
+
+If `JWT_SECRET` or `AI_INTERNAL_KEY` are blank, generate each one:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+```
+
+### Step 3 — Verify the connection
+
+```powershell
+node tools/hosted.mjs check
+```
+
+### Step 4 — Seed demo data (once, on a fresh database only)
+
+```powershell
+node tools/hosted.mjs seed --confirm-db zylocover_demo
+```
+
+### Step 5 — Start the app in 3 separate PowerShell terminals
+
+**Terminal 1 — Backend** (start this first, wait for ready)
+
+```powershell
+node tools/hosted.mjs backend
+```
+
+**Terminal 2 — Frontend**
+
+```powershell
+node tools/hosted.mjs frontend
+```
+
+**Terminal 3 — AI service (optional)**
+
+```powershell
+node tools/hosted.mjs ai
+```
+
+Open **http://127.0.0.1:5173**. Get the demo password:
+
+```powershell
+node --env-file=.env -p "process.env.DEMO_PASSWORD"
+```
+
+| Sign in as | Email | Role |
+|---|---|---|
+| Operator | `admin@zylo.example` | Run simulations, audit log |
+| Mira | `mira@zylo.example` | Mumbai worker, active Shift Essential |
+| Dev | `dev@zylo.example` | Delhi courier, active Shift Plus |
+| Tara | `tara@zylo.example` | Bengaluru worker, no policy |
+
+### Health check URLs
+
+```
+http://127.0.0.1:4000/api/v1/health   ← backend
+http://127.0.0.1:5173/healthz          ← frontend
+http://127.0.0.1:8000/health           ← AI (if running)
+```
+
+---
+
 ## Use your hosted MongoDB URL
 
 Use the [hosted MongoDB runbook](DEPLOYMENT.md#hosted-mongodb-separate-powershell-terminals) to start the backend, frontend and optional AI in separate PowerShell terminals. Put the connection string only in the ignored root `.env`, then run `node tools/hosted.mjs check`. Starting the app never seeds hosted MongoDB. If you want the demo admin and plans, seed only a fresh, dedicated `zylocover_demo` database using the explicit confirmation in the runbook. [Hosted Compose](DEPLOYMENT.md#hosted-mongodb-with-docker-desktop) starts only app containers; it does not start a second MongoDB.
