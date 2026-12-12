@@ -1,0 +1,517 @@
+$ cd backend && npm run lint && npm run format:check && npm test
+
+> @zylocover/api@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> @zylocover/api@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> @zylocover/api@0.1.0 test
+> node --test --test-concurrency=1
+
+TAP version 13
+# Subtest: registration canonicalizes email, hashes password, returns only a public worker and HttpOnly strict cookie
+ok 1 - registration canonicalizes email, hashes password, returns only a public worker and HttpOnly strict cookie
+  ---
+  duration_ms: 4227.405439
+  type: 'test'
+  ...
+# Subtest: strict creation rejects role, weak credentials, passwords over 72 UTF8 bytes and non-JSON
+ok 2 - strict creation rejects role, weak credentials, passwords over 72 UTF8 bytes and non-JSON
+  ---
+  duration_ms: 26.373936
+  type: 'test'
+  ...
+# Subtest: failed logins do not distinguish unknown, disabled or incorrect credentials; production cookies are Secure
+ok 3 - failed logins do not distinguish unknown, disabled or incorrect credentials; production cookies are Secure
+  ---
+  duration_ms: 351.747704
+  type: 'test'
+  ...
+# Subtest: only allowlisted cookie assertions authenticate: no cookie or a non-session value returns 401
+ok 4 - only allowlisted cookie assertions authenticate: no cookie or a non-session value returns 401
+  ---
+  duration_ms: 21.055697
+  type: 'test'
+  ...
+# Subtest: profile updates are scoped to the authenticated worker, cannot change role or another account
+ok 5 - profile updates are scoped to the authenticated worker, cannot change role or another account
+  ---
+  duration_ms: 116.876569
+  type: 'test'
+  ...
+# Subtest: worker cannot use admin HTTP or service functions, including audit
+ok 6 - worker cannot use admin HTTP or service functions, including audit
+  ---
+  duration_ms: 48.10672
+  type: 'test'
+  ...
+# Subtest: admin lists scoped pages, disables worker, revokes existing sessions, and writes one audit per actual status transition
+ok 7 - admin lists scoped pages, disables worker, revokes existing sessions, and writes one audit per actual status transition
+  ---
+  duration_ms: 222.296845
+  type: 'test'
+  ...
+# Subtest: logout expires the cookie and revokes copies from all previously signed-in sessions
+ok 8 - logout expires the cookie and revokes copies from all previously signed-in sessions
+  ---
+  duration_ms: 64.803826
+  type: 'test'
+  ...
+# Subtest: fresh DB role takes precedence over a previously issued session
+ok 9 - fresh DB role takes precedence over a previously issued session
+  ---
+  duration_ms: 57.329867
+  type: 'test'
+  ...
+# Subtest: auth throttling returns a safe 429 at its stricter limit
+ok 10 - auth throttling returns a safe 429 at its stricter limit
+  ---
+  duration_ms: 85.774892
+  type: 'test'
+  ...
+# Subtest: plan reads, paging, sorting and archive filters are role scoped
+ok 11 - plan reads, paging, sorting and archive filters are role scoped
+  ---
+  duration_ms: 3129.496832
+  type: 'test'
+  ...
+# Subtest: premium comes from DB factors and rounds once to whole paise
+ok 12 - premium comes from DB factors and rounds once to whole paise
+  ---
+  duration_ms: 21.063497
+  type: 'test'
+  ...
+# Subtest: ill-formed money, thresholds, factors and waiting terms are rejected before versioning
+ok 13 - ill-formed money, thresholds, factors and waiting terms are rejected before versioning
+  ---
+  duration_ms: 20.961587
+  type: 'test'
+  ...
+# Subtest: draft locks quoted terms, area and premium across an admin revision and activation
+ok 14 - draft locks quoted terms, area and premium across an admin revision and activation
+  ---
+  duration_ms: 307.034106
+  type: 'test'
+  ...
+# Subtest: policy identity and status actions cannot cross workers or accept client authority
+ok 15 - policy identity and status actions cannot cross workers or accept client authority
+  ---
+  duration_ms: 134.340217
+  type: 'test'
+  ...
+# Subtest: concurrent drafts cannot stack; replay of active/cancelled transitions is idempotent
+ok 16 - concurrent drafts cannot stack; replay of active/cancelled transitions is idempotent
+  ---
+  duration_ms: 197.760697
+  type: 'test'
+  ...
+# Subtest: concurrent activation of the same draft records one transition
+ok 17 - concurrent activation of the same draft records one transition
+  ---
+  duration_ms: 122.221078
+  type: 'test'
+  ...
+# Subtest: elapsed end is exclusive, is audited once and frees the active slot
+ok 18 - elapsed end is exclusive, is audited once and frees the active slot
+  ---
+  duration_ms: 179.385988
+  type: 'test'
+  ...
+# Subtest: only one concurrent administrator revision wins the same version
+ok 19 - only one concurrent administrator revision wins the same version
+  ---
+  duration_ms: 71.65276
+  type: 'test'
+  ...
+# Subtest: plans cannot advertise a rainfall accumulation window that ingestion does not measure
+ok 20 - plans cannot advertise a rainfall accumulation window that ingestion does not measure
+  ---
+  duration_ms: 17.362965
+  type: 'test'
+  ...
+# Subtest: deterministic, complete ordered decision includes true reasons, exact thresholds and immutable inputs
+ok 21 - deterministic, complete ordered decision includes true reasons, exact thresholds and immutable inputs
+  ---
+  duration_ms: 4.734082
+  type: 'test'
+  ...
+# Subtest: verification and plan support cannot be substituted by measurement or source
+ok 22 - verification and plan support cannot be substituted by measurement or source
+  ---
+  duration_ms: 0.887007
+  type: 'test'
+  ...
+# Subtest: as-of half-open interval, inclusive start and waiting boundary, draft, expiry, intervening cancellation
+ok 23 - as-of half-open interval, inclusive start and waiting boundary, draft, expiry, intervening cancellation
+  ---
+  duration_ms: 0.656032
+  type: 'test'
+  ...
+# Subtest: location is the snapshot area, not a mutable worker address
+ok 24 - location is the snapshot area, not a mutable worker address
+  ---
+  duration_ms: 0.277659
+  type: 'test'
+  ...
+# Subtest: configurable measurement bands, duration and units determine severity for each observation type
+ok 25 - configurable measurement bands, duration and units determine severity for each observation type
+  ---
+  duration_ms: 0.684895
+  type: 'test'
+  ...
+# Subtest: benefit days round up insured fractions, never include whole days before coverage or waiting
+ok 26 - benefit days round up insured fractions, never include whole days before coverage or waiting
+  ---
+  duration_ms: 0.261582
+  type: 'test'
+  ...
+# Subtest: snapshot exclusions, limits after reservations, exhaustion and an existing payout are independent rules
+ok 27 - snapshot exclusions, limits after reservations, exhaustion and an existing payout are independent rules
+  ---
+  duration_ms: 0.429322
+  type: 'test'
+  ...
+# Subtest: deterministic second-source review never overrides a hard exclusion; missing ledger facts do not authorize
+ok 28 - deterministic second-source review never overrides a hard exclusion; missing ledger facts do not authorize
+  ---
+  duration_ms: 0.223744
+  type: 'test'
+  ...
+# Subtest: saves all rules and snapshot identity for eligible and out-of-area workers, with scoped paginated explanations
+ok 29 - saves all rules and snapshot identity for eligible and out-of-area workers, with scoped paginated explanations
+  ---
+  duration_ms: 3274.628961
+  type: 'test'
+  ...
+# Subtest: concurrent equivalent submissions and reprocessing do not duplicate or revise decisions/audit/trace
+ok 30 - concurrent equivalent submissions and reprocessing do not duplicate or revise decisions/audit/trace
+  ---
+  duration_ms: 520.054317
+  type: 'test'
+  ...
+# Subtest: another verified source for the same physical window triggers a deterministic manual check, not an accusation
+ok 31 - another verified source for the same physical window triggers a deterministic manual check, not an accusation
+  ---
+  duration_ms: 321.559645
+  type: 'test'
+  ...
+# Subtest: an existing historical payout fixture is detected by the real pairs query, including non-terminal states
+ok 32 - an existing historical payout fixture is detected by the real pairs query, including non-terminal states
+  ---
+  duration_ms: 156.08488
+  type: 'test'
+  ...
+# Subtest: a batch write failure rolls back its decisions, cursor and audit; replay resumes the verified event
+ok 33 - a batch write failure rolls back its decisions, cursor and audit; replay resumes the verified event
+  ---
+  duration_ms: 198.020666
+  type: 'test'
+  ...
+# Subtest: multi-batch evaluation uses stable policy cursor and keeps per-worker results off the event trace
+ok 34 - multi-batch evaluation uses stable policy cursor and keeps per-worker results off the event trace
+  ---
+  duration_ms: 1136.672372
+  type: 'test'
+  ...
+# Subtest: rejects invalid, nonexistent and unverified event IDs and disallows client-supplied decisions
+ok 35 - rejects invalid, nonexistent and unverified event IDs and disallows client-supplied decisions
+  ---
+  duration_ms: 92.303622
+  type: 'test'
+  ...
+# Subtest: rain, sustained heat, sustained CPCB and 24-hour CPCB averages get sourced verified receipts
+ok 36 - rain, sustained heat, sustained CPCB and 24-hour CPCB averages get sourced verified receipts
+  ---
+  duration_ms: 3541.562824
+  type: 'test'
+  ...
+# Subtest: plausible below-threshold and short sustained observations remain verified evidence
+ok 37 - plausible below-threshold and short sustained observations remain verified evidence
+  ---
+  duration_ms: 257.038901
+  type: 'test'
+  ...
+# Subtest: shape errors cannot set provenance, status, authorization, unsupported units or payout values
+ok 38 - shape errors cannot set provenance, status, authorization, unsupported units or payout values
+  ---
+  duration_ms: 83.202821
+  type: 'test'
+  ...
+# Subtest: semantic rejections persist reasons and audit; a corrected observation can claim the canonical key
+ok 39 - semantic rejections persist reasons and audit; a corrected observation can claim the canonical key
+  ---
+  duration_ms: 134.747768
+  type: 'test'
+  ...
+# Subtest: rejects impossible values, wrong aggregation, incomplete aggregate windows and future windows
+ok 40 - rejects impossible values, wrong aggregation, incomplete aggregate windows and future windows
+  ---
+  duration_ms: 314.376198
+  type: 'test'
+  ...
+# Subtest: concurrent identical submissions share one receipt, one ingestion trace and one audit per stage
+ok 41 - concurrent identical submissions share one receipt, one ingestion trace and one audit per stage
+  ---
+  duration_ms: 363.207029
+  type: 'test'
+  ...
+# Subtest: conflicting natural key cannot change the original reading, including a different window end with same start
+ok 42 - conflicting natural key cannot change the original reading, including a different window end with same start
+  ---
+  duration_ms: 106.115348
+  type: 'test'
+  ...
+# Subtest: operator lists filter/paginate/stably sort; workers see verified observations only in their stored city
+ok 43 - operator lists filter/paginate/stably sort; workers see verified observations only in their stored city
+  ---
+  duration_ms: 59.57685
+  type: 'test'
+  ...
+# Subtest: RBAC and service checks guard simulator, operator monitor and live provenance
+ok 44 - RBAC and service checks guard simulator, operator monitor and live provenance
+  ---
+  duration_ms: 36.084347
+  type: 'test'
+  ...
+# Subtest: if writing verification audit fails, the event and earlier transition logs roll back together
+ok 45 - if writing verification audit fails, the event and earlier transition logs roll back together
+  ---
+  duration_ms: 23.978163
+  type: 'test'
+  ...
+# Subtest: workers see only their own persisted payment and matching simulated transaction
+ok 46 - workers see only their own persisted payment and matching simulated transaction
+  ---
+  duration_ms: 3420.635604
+  type: 'test'
+  ...
+# Subtest: operator payout filters paginate the real ledger; worker lists cannot accept a supplied owner
+ok 47 - operator payout filters paginate the real ledger; worker lists cannot accept a supplied owner
+  ---
+  duration_ms: 63.223139
+  type: 'test'
+  ...
+# Subtest: notification read is owner-scoped, concurrent-idempotent and audited once
+ok 48 - notification read is owner-scoped, concurrent-idempotent and audited once
+  ---
+  duration_ms: 82.641682
+  type: 'test'
+  ...
+# Subtest: ledger endpoints require a session and role; retries reject user-specified payment values
+ok 49 - ledger endpoints require a session and role; retries reject user-specified payment values
+  ---
+  duration_ms: 63.899512
+  type: 'test'
+  ...
+# Subtest: health produces a correlated, non-cacheable success envelope
+ok 50 - health produces a correlated, non-cacheable success envelope
+  ---
+  duration_ms: 38.604457
+  type: 'test'
+  ...
+# Subtest: actual disconnected Mongoose connection reports unavailable
+ok 51 - actual disconnected Mongoose connection reports unavailable
+  ---
+  duration_ms: 6.600842
+  type: 'test'
+  ...
+# Subtest: driver exceptions never leak their message
+ok 52 - driver exceptions never leak their message
+  ---
+  duration_ms: 6.17802
+  type: 'test'
+  ...
+# Subtest: readiness rejects a standalone or secondary even if ping succeeds
+ok 53 - readiness rejects a standalone or secondary even if ping succeeds
+  ---
+  duration_ms: 0.383424
+  type: 'test'
+  ...
+# Subtest: unlisted origin and cross-site write with no origin are blocked
+ok 54 - unlisted origin and cross-site write with no origin are blocked
+  ---
+  duration_ms: 9.426864
+  type: 'test'
+  ...
+# Subtest: unknown paths return a safe error envelope
+ok 55 - unknown paths return a safe error envelope
+  ---
+  duration_ms: 6.265955
+  type: 'test'
+  ...
+# Subtest: health rejects unsupported query fields; JSON parsing has a safe error
+ok 56 - health rejects unsupported query fields; JSON parsing has a safe error
+  ---
+  duration_ms: 20.859758
+  type: 'test'
+  ...
+# Subtest: missing secrets and wildcard origins fail startup validation
+ok 57 - missing secrets and wildcard origins fail startup validation
+  ---
+  duration_ms: 2.768523
+  type: 'test'
+  ...
+# Subtest: opt-in seed preserves four identities and refuses an address collision
+ok 58 - opt-in seed preserves four identities and refuses an address collision
+  ---
+  duration_ms: 4639.347349
+  type: 'test'
+  ...
+# Subtest: integer paise pricing rounds once, clamps both limits, and rejects non-eligible decisions
+ok 59 - integer paise pricing rounds once, clamps both limits, and rejects non-eligible decisions
+  ---
+  duration_ms: 2802.555632
+  type: 'test'
+  ...
+# Subtest: concurrent simulator requests and reprocessing yield one authorization, ledger entry, notice, and transition series
+ok 60 - concurrent simulator requests and reprocessing yield one authorization, ledger entry, notice, and transition series
+  ---
+  duration_ms: 713.237733
+  type: 'test'
+  ...
+# Subtest: competing events cannot spend the same annual allowance, even when all original decisions were eligible
+ok 61 - competing events cannot spend the same annual allowance, even when all original decisions were eligible
+  ---
+  duration_ms: 534.672261
+  type: 'test'
+  ...
+# Subtest: a committed reservation survives an interruption, is protected against a competing event, and is resumed by recovery
+ok 62 - a committed reservation survives an interruption, is protected against a competing event, and is resumed by recovery
+  ---
+  duration_ms: 328.05371
+  type: 'test'
+  ...
+# Subtest: a posting failure aborts balance, ledger, and paid notification; backoff retries only the original reservation
+ok 63 - a posting failure aborts balance, ledger, and paid notification; backoff retries only the original reservation
+  ---
+  duration_ms: 302.487182
+  type: 'test'
+  ...
+# Subtest: exhaustion is visible, audited, reserved but not paid; manual retry uses the original amount once and closes the failed event
+ok 64 - exhaustion is visible, audited, reserved but not paid; manual retry uses the original amount once and closes the failed event
+  ---
+  duration_ms: 651.622871
+  type: 'test'
+  ...
+# Subtest: rule review holds have no simulated credit, cannot be retried into payment, and never override a hard failure
+ok 65 - rule review holds have no simulated credit, cannot be retried into payment, and never override a hard failure
+  ---
+  duration_ms: 363.510086
+  type: 'test'
+  ...
+# Subtest: advice can only hold an otherwise eligible case; advisory outage cannot stop a deterministic credit
+ok 66 - advice can only hold an otherwise eligible case; advisory outage cannot stop a deterministic credit
+  ---
+  duration_ms: 273.43546
+  type: 'test'
+  ...
+1..66
+# tests 66
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45078.21832
+
+$ cd frontend && npm run lint && npm run format:check && npm test && npm run build
+
+> @zylocover/frontend@0.1.0 lint
+> eslint . --max-warnings=0
+
+
+> @zylocover/frontend@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> @zylocover/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /tmp/zylo-dev/frontend
+
+ ✓ src/payments/payments.test.tsx (9 tests) 1928ms
+   ✓ worker settlement records > refreshes the overview and links the exact policy/event explanation  683ms
+   ✓ operator settlement desk > requires confirmation and shows the reread rather than inferring payment  353ms
+ ✓ src/weather/weather.test.tsx (7 tests) 2000ms
+   ✓ event simulator > sends just server-accepted input fields and binds an implicit end time at submit  895ms
+   ✓ event simulator > sends the exact saved payload for Duplicate event, including the IST override converted to UTC  304ms
+ ✓ src/cover/cover.test.tsx (8 tests) 3616ms
+   ✓ worker plan and policy flows > compares only selected plans using actual returned terms  653ms
+   ✓ worker plan and policy flows > requests a server estimate, saves one draft, and retries activation on that draft  596ms
+   ✓ worker plan and policy flows > keeps saved terms on policy detail and confirms cancellation before changing it  457ms
+   ✓ admin plan catalogue > edits a particular revision only after review and preserves paise exactly  455ms
+   ✓ admin plan catalogue > shows a stale edit conflict without overwriting the newer version  613ms
+   ✓ admin plan catalogue > uses a returned template for creation and asks before archiving  632ms
+ ✓ src/App.test.tsx (12 tests) 1498ms
+ ✓ src/eligibility/Evaluations.test.tsx (5 tests) 1431ms
+   ✓ saved eligibility explanations > loads only the signed-in worker scope and opens ordered reasons with a link to the stored terms  474ms
+   ✓ saved eligibility explanations > separates recorded outcomes and preserves source and operator-review semantics  362ms
+ ✓ src/ui.test.tsx (6 tests) 595ms
+ ✓ src/operator/AuditLog.test.tsx (3 tests) 455ms
+
+ Test Files  7 passed (7)
+      Tests  50 passed (50)
+   Start at  14:24:00
+   Duration  12.21s (transform 1.20s, setup 3.11s, collect 7.40s, tests 11.52s, environment 6.36s, prepare 1.93s)
+
+
+> @zylocover/frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 1989 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.64 kB │ gzip:   0.38 kB
+dist/assets/index-B68U8KWv.css   33.06 kB │ gzip:   8.21 kB
+dist/assets/index-DQfEeWF2.js   591.32 kB │ gzip: 185.76 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 5.77s
+
+$ cd ai && python3 -m pytest -q
+......                                                                   [100%]
+=============================== warnings summary ===============================
+../../zylo-py/fastapi/telemetry/_api.py:10
+  /tmp/zylo-py/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 1 warning in 0.53s
+
+$ AI_OFFLINE=1 node tools/browser/e2e.mjs
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+Local simulated demo accounts: 4 inserted; 0 unchanged.
+E2E: new worker registered and completed Mumbai delivery profile through the browser
+E2E: server quote matched frozen premium; worker confirmed active Shift Essential policy
+E2E: admin submitted a qualifying simulated rain event; worker saw seven saved passing rules
+E2E: dashboard and portal show 90000 paise simulated; receipt, ledger credit and worker notification linked
+E2E: identical replay retained the same event, payout, transaction and notification IDs; no additional debit or credit
+E2E PASS (AI service stopped; real Chromium, Express and MongoDB)

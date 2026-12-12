@@ -1,0 +1,193 @@
+$ cd backend && npm run lint && npm run format:check && npm test
+
+> @zylocover/api@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> @zylocover/api@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> @zylocover/api@0.1.0 test
+> node --test --test-concurrency=1
+
+TAP version 13
+# Subtest: registration canonicalizes email, hashes password, returns only a public worker and HttpOnly strict cookie
+ok 1 - registration canonicalizes email, hashes password, returns only a public worker and HttpOnly strict cookie
+  ---
+  duration_ms: 3703.814887
+  type: 'test'
+  ...
+# Subtest: strict creation rejects role, weak credentials, passwords over 72 UTF8 bytes and non-JSON
+ok 2 - strict creation rejects role, weak credentials, passwords over 72 UTF8 bytes and non-JSON
+  ---
+  duration_ms: 57.56096
+  type: 'test'
+  ...
+# Subtest: failed logins do not distinguish unknown, disabled or incorrect credentials; production cookies are Secure
+ok 3 - failed logins do not distinguish unknown, disabled or incorrect credentials; production cookies are Secure
+  ---
+  duration_ms: 695.558989
+  type: 'test'
+  ...
+# Subtest: only allowlisted cookie assertions authenticate: no cookie or a non-session value returns 401
+ok 4 - only allowlisted cookie assertions authenticate: no cookie or a non-session value returns 401
+  ---
+  duration_ms: 20.762062
+  type: 'test'
+  ...
+# Subtest: profile updates are scoped to the authenticated worker, cannot change role or another account
+ok 5 - profile updates are scoped to the authenticated worker, cannot change role or another account
+  ---
+  duration_ms: 139.723607
+  type: 'test'
+  ...
+# Subtest: worker cannot use admin HTTP or service functions, including audit
+ok 6 - worker cannot use admin HTTP or service functions, including audit
+  ---
+  duration_ms: 78.732719
+  type: 'test'
+  ...
+# Subtest: admin lists scoped pages, disables worker, revokes existing sessions, and writes one audit per actual status transition
+ok 7 - admin lists scoped pages, disables worker, revokes existing sessions, and writes one audit per actual status transition
+  ---
+  duration_ms: 316.316557
+  type: 'test'
+  ...
+# Subtest: logout expires the cookie and revokes copies from all previously signed-in sessions
+ok 8 - logout expires the cookie and revokes copies from all previously signed-in sessions
+  ---
+  duration_ms: 106.971119
+  type: 'test'
+  ...
+# Subtest: fresh DB role takes precedence over a previously issued session
+ok 9 - fresh DB role takes precedence over a previously issued session
+  ---
+  duration_ms: 70.225223
+  type: 'test'
+  ...
+# Subtest: auth throttling returns a safe 429 at its stricter limit
+ok 10 - auth throttling returns a safe 429 at its stricter limit
+  ---
+  duration_ms: 168.113883
+  type: 'test'
+  ...
+# Subtest: plan reads, paging, sorting and archive filters are role scoped
+ok 11 - plan reads, paging, sorting and archive filters are role scoped
+  ---
+  duration_ms: 3295.963725
+  type: 'test'
+  ...
+# Subtest: premium comes from DB factors and rounds once to whole paise
+ok 12 - premium comes from DB factors and rounds once to whole paise
+  ---
+  duration_ms: 52.848356
+  type: 'test'
+  ...
+# Subtest: ill-formed money, thresholds, factors and waiting terms are rejected before versioning
+ok 13 - ill-formed money, thresholds, factors and waiting terms are rejected before versioning
+  ---
+  duration_ms: 58.553177
+  type: 'test'
+  ...
+# Subtest: draft locks quoted terms, area and premium across an admin revision and activation
+ok 14 - draft locks quoted terms, area and premium across an admin revision and activation
+  ---
+  duration_ms: 467.268323
+  type: 'test'
+  ...
+# Subtest: policy identity and status actions cannot cross workers or accept client authority
+ok 15 - policy identity and status actions cannot cross workers or accept client authority
+  ---
+  duration_ms: 194.508799
+  type: 'test'
+  ...
+# Subtest: concurrent drafts cannot stack; replay of active/cancelled transitions is idempotent
+ok 16 - concurrent drafts cannot stack; replay of active/cancelled transitions is idempotent
+  ---
+  duration_ms: 324.144534
+  type: 'test'
+  ...
+# Subtest: concurrent activation of the same draft records one transition
+ok 17 - concurrent activation of the same draft records one transition
+  ---
+  duration_ms: 188.222924
+  type: 'test'
+  ...
+# Subtest: elapsed end is exclusive, is audited once and frees the active slot
+ok 18 - elapsed end is exclusive, is audited once and frees the active slot
+  ---
+  duration_ms: 379.920139
+  type: 'test'
+  ...
+# Subtest: only one concurrent administrator revision wins the same version
+ok 19 - only one concurrent administrator revision wins the same version
+  ---
+  duration_ms: 138.798934
+  type: 'test'
+  ...
+# Subtest: health produces a correlated, non-cacheable success envelope
+ok 20 - health produces a correlated, non-cacheable success envelope
+  ---
+  duration_ms: 96.676642
+  type: 'test'
+  ...
+# Subtest: actual disconnected Mongoose connection reports unavailable
+ok 21 - actual disconnected Mongoose connection reports unavailable
+  ---
+  duration_ms: 46.461412
+  type: 'test'
+  ...
+# Subtest: driver exceptions never leak their message
+ok 22 - driver exceptions never leak their message
+  ---
+  duration_ms: 26.947744
+  type: 'test'
+  ...
+# Subtest: readiness rejects a standalone or secondary even if ping succeeds
+ok 23 - readiness rejects a standalone or secondary even if ping succeeds
+  ---
+  duration_ms: 1.553602
+  type: 'test'
+  ...
+# Subtest: unlisted origin and cross-site write with no origin are blocked
+ok 24 - unlisted origin and cross-site write with no origin are blocked
+  ---
+  duration_ms: 35.63996
+  type: 'test'
+  ...
+# Subtest: unknown paths return a safe error envelope
+ok 25 - unknown paths return a safe error envelope
+  ---
+  duration_ms: 18.885251
+  type: 'test'
+  ...
+# Subtest: health rejects unsupported query fields; JSON parsing has a safe error
+ok 26 - health rejects unsupported query fields; JSON parsing has a safe error
+  ---
+  duration_ms: 63.57422
+  type: 'test'
+  ...
+# Subtest: missing secrets and wildcard origins fail startup validation
+ok 27 - missing secrets and wildcard origins fail startup validation
+  ---
+  duration_ms: 8.760048
+  type: 'test'
+  ...
+# Subtest: opt-in seed preserves four identities and refuses an address collision
+ok 28 - opt-in seed preserves four identities and refuses an address collision
+  ---
+  duration_ms: 9247.927514
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27859.431451

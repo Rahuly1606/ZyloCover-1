@@ -1,0 +1,11 @@
+$ AI_OFFLINE=1 node tools/browser/e2e.mjs
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+Simulated demo accounts: 4 inserted; 0 unchanged.
+E2E: new worker registered and completed Mumbai delivery profile through the browser
+E2E: server quote matched frozen premium; worker confirmed active Shift Essential policy
+E2E: admin submitted a qualifying simulated rain event; worker saw seven saved passing rules
+E2E: dashboard and portal show 90000 paise simulated; receipt, ledger credit and worker notification linked
+E2E: identical replay retained the same event, payout, transaction and notification IDs; no additional debit or credit
+E2E PASS (AI service stopped; real Chromium, Express and MongoDB)

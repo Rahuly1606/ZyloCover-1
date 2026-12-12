@@ -1,0 +1,101 @@
+$ prettier --check src/services/pricingService.js src/fixtures/weeklyPricing.js test/pricing-math.test.js
+Checking formatting...
+All matched files use Prettier code style!
+
+$ eslint --max-warnings 0 src/services/pricingService.js src/fixtures/weeklyPricing.js test/pricing-math.test.js
+
+$ node --test test/pricing-math.test.js
+TAP version 13
+# Subtest: fixture 1: Standard 130 mm rain = T2 / 80% / ₹320
+ok 1 - fixture 1: Standard 130 mm rain = T2 / 80% / ₹320
+  ---
+  duration_ms: 2.171228
+  type: 'test'
+  ...
+# Subtest: fixture 2: Standard AQI 462 = T2 / 100% / ₹400
+ok 2 - fixture 2: Standard AQI 462 = T2 / 100% / ₹400
+  ---
+  duration_ms: 0.401888
+  type: 'test'
+  ...
+# Subtest: fixture 3: Lite excludes AQI, even at 500
+ok 3 - fixture 3: Lite excludes AQI, even at 500
+  ---
+  duration_ms: 0.217589
+  type: 'test'
+  ...
+# Subtest: fixture 4: Plus 55 mm = T0 / 40% / ₹240; Standard has no trigger
+ok 4 - fixture 4: Plus 55 mm = T0 / 40% / ₹240; Standard has no trigger
+  ---
+  duration_ms: 0.350655
+  type: 'test'
+  ...
+# Subtest: fixture 5: Standard T3 rain with ₹1,000 already paid this week pays ₹200
+ok 5 - fixture 5: Standard T3 rain with ₹1,000 already paid this week pays ₹200
+  ---
+  duration_ms: 0.316479
+  type: 'test'
+  ...
+# Subtest: fixture 6: with ₹100 rolling annual allowance remaining, payout is ₹100
+ok 6 - fixture 6: with ₹100 rolling annual allowance remaining, payout is ₹100
+  ---
+  duration_ms: 0.408545
+  type: 'test'
+  ...
+# Subtest: fixture 7: 24 hours from activation does not meet Standard 48-hour waiting period
+ok 7 - fixture 7: 24 hours from activation does not meet Standard 48-hour waiting period
+  ---
+  duration_ms: 0.41848
+  type: 'test'
+  ...
+# Subtest: fixture 8: Plus T3 with ₹500 daily earnings pays ₹350 after the income cap
+ok 8 - fixture 8: Plus T3 with ₹500 daily earnings pays ₹350 after the income cap
+  ---
+  duration_ms: 1.66582
+  type: 'test'
+  ...
+# Subtest: fixture 9: the hypothetical formula rejects a second heat block when the replay has paid that peril and day
+ok 9 - fixture 9: the hypothetical formula rejects a second heat block when the replay has paid that peril and day
+  ---
+  duration_ms: 1.256973
+  type: 'test'
+  ...
+# Subtest: fixture 10: Mumbai ₹3,000 expected annual loss leads to ₹57.69 weekly, ₹88.76 technical, rounded ₹89
+ok 10 - fixture 10: Mumbai ₹3,000 expected annual loss leads to ₹57.69 weekly, ₹88.76 technical, rounded ₹89
+  ---
+  duration_ms: 0.829216
+  type: 'test'
+  ...
+# Subtest: fixture 11: price clamps, cap on claim-free discount, prepayment, rounding, affordability
+ok 11 - fixture 11: price clamps, cap on claim-free discount, prepayment, rounding, affordability
+  ---
+  duration_ms: 2.559634
+  type: 'test'
+  ...
+# Subtest: fixture 12: pure repeatable quotes respond to plan and settings data without mutating them
+ok 12 - fixture 12: pure repeatable quotes respond to plan and settings data without mutating them
+  ---
+  duration_ms: 0.900819
+  type: 'test'
+  ...
+# Subtest: peril-local tier boundaries and a twelve-month seasonal quote use the stored inputs
+ok 13 - peril-local tier boundaries and a twelve-month seasonal quote use the stored inputs
+  ---
+  duration_ms: 0.408139
+  type: 'test'
+  ...
+# Subtest: seeded fixture objects are independent; zero observed income never yields a nonfinite ratio
+ok 14 - seeded fixture objects are independent; zero observed income never yields a nonfinite ratio
+  ---
+  duration_ms: 0.92226
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82.385146

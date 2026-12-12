@@ -1,0 +1,395 @@
+/* The workspace uses a depot index: one narrow lane of navigation beside a
+   wide working surface. No illustrative city or payment statistics. */
+:root {
+  --zc-ink: #132e49;
+  --zc-muted: #40596a;
+  --zc-chip: #e2f4ec;
+  --zc-mint: #09685b;
+  --zc-line: #c3d4d9;
+  --zc-surface: #fff;
+  --zc-sheet: #f3f7f8;
+  --zc-error: #a12836;
+  --zc-sprout: #78d0b8;
+}
+.zc-global {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--zc-ink);
+  color: white;
+  border-bottom: 1px solid #315069;
+}
+.zc-global-inner {
+  width: min(calc(100% - 2rem), 78rem);
+  margin: auto;
+  min-height: 4.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.zc-brand,
+.zc-global-tools,
+.zc-sim {
+  display: inline-flex;
+  align-items: center;
+}
+.zc-brand {
+  gap: 0.65rem;
+  color: white;
+  text-decoration: none;
+  font-size: 1.37rem;
+  letter-spacing: -0.055em;
+  font-weight: 750;
+}
+.zc-global-tools {
+  gap: clamp(0.45rem, 2vw, 1.4rem);
+}
+.zc-sim {
+  font-size: 0.76rem;
+  font-weight: 640;
+  border-radius: 99rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #689185;
+  color: #d8f3e7;
+  background: #173c47;
+  white-space: nowrap;
+  gap: 0.4rem;
+}
+.zc-sim::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  border: 1.4px solid #a2dfc9;
+}
+.zc-head-link {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 0.9rem;
+}
+.zc-global a:focus-visible {
+  outline: 3px solid #8adfc4;
+  outline-offset: 4px;
+}
+.zc-skip {
+  position: fixed;
+  left: 1rem;
+  top: -100px;
+  z-index: 60;
+  padding: 0.7rem;
+  background: white;
+  color: var(--zc-ink);
+}
+.zc-skip:focus {
+  top: 1rem;
+}
+.zc-account,
+.zc-workspace {
+  color: var(--zc-ink);
+}
+.zc-account {
+  width: min(calc(100% - 2rem), 52rem);
+  margin: clamp(1.8rem, 6vw, 5rem) auto;
+}
+.zc-account-entry {
+  width: min(calc(100% - 2rem), 30rem);
+}
+.zc-auth-box {
+  padding: clamp(1.4rem, 4vw, 2.3rem);
+  background: #fff;
+  border: 1px solid var(--zc-line);
+  border-radius: 1.35rem;
+  box-shadow: 0 6px 24px -16px #14334d52;
+}
+.zc-auth-heading h1,
+.zc-panel-body h1 {
+  font-size: clamp(1.9rem, 4.2vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.047em;
+  font-weight: 700;
+  margin: 0;
+  color: var(--zc-ink);
+  text-wrap: balance;
+}
+.zc-auth-heading h1 {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+}
+.zc-auth-heading p,
+.zc-lead {
+  margin: 0.65rem 0 1.6rem;
+  line-height: 1.65;
+  color: var(--zc-muted);
+  max-width: 66ch;
+}
+.zc-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 32rem;
+}
+.zc-form label {
+  display: block;
+  font-weight: 650;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 0.3rem;
+}
+.zc-form input,
+.zc-form select {
+  width: 100%;
+  min-height: 2.85rem;
+  border: 1px solid #8a9ea9;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: var(--zc-ink);
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.57rem 0.75rem;
+}
+.zc-form input:focus-visible,
+.zc-form select:focus-visible,
+.zc-workspace :focus-visible,
+.zc-account a:focus-visible {
+  outline: 3px solid #087a71;
+  outline-offset: 3px;
+}
+.zc-form [aria-invalid='true'] {
+  border-color: var(--zc-error);
+}
+.zc-form button {
+  justify-self: start;
+  margin-top: 0.3rem;
+}
+.zc-form .zc-hint,
+.zc-issue {
+  display: block;
+  margin: 0.35rem 0 0;
+  font-size: 0.87rem;
+  line-height: 1.52;
+}
+.zc-hint {
+  color: var(--zc-muted);
+}
+.zc-issue {
+  color: var(--zc-error);
+}
+.zc-form-foot {
+  font-size: 0.92rem;
+  margin: 1.45rem 0 0;
+  line-height: 1.55;
+  color: var(--zc-muted);
+}
+.zc-form-foot a,
+.zc-inline-link,
+.zc-work-footer a {
+  color: var(--zc-mint);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.zc-inline-link {
+  display: inline-block;
+  margin: 0.8rem 0;
+}
+.zc-message {
+  background: var(--zc-chip);
+  border-left: 3px solid #16826b;
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.7rem 0.85rem;
+  margin: 0 0 1.25rem;
+  color: #174d43;
+}
+.zc-workspace {
+  width: min(calc(100% - 2rem), 78rem);
+  margin: clamp(1rem, 3vw, 2.8rem) auto 3rem;
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: clamp(1.25rem, 4vw, 3.6rem);
+  align-items: start;
+}
+.zc-rail {
+  border-top: 3px solid #26877a;
+  background: #edf4f4;
+  border-radius: 0.32rem 0.32rem 0.95rem 0.95rem;
+  padding: 1.25rem;
+  min-width: 0;
+}
+.zc-rail-title {
+  font-size: 1.08rem;
+  font-weight: 720;
+  color: var(--zc-ink);
+  margin: 0 0 1rem;
+}
+.zc-rail nav {
+  display: grid;
+  gap: 0.25rem;
+}
+.zc-rail nav a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--zc-muted);
+  min-height: 2.7rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.5rem;
+  line-height: 1.35;
+  font-size: 0.95rem;
+}
+.zc-rail nav a:hover {
+  background: #dfecea;
+}
+.zc-rail nav a.active {
+  background: #d1e9e1;
+  color: #114f44;
+  font-weight: 680;
+}
+.zc-identity {
+  margin-top: 1.4rem;
+  border-top: 1px solid #c2d4d6;
+  padding-top: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.zc-identity p {
+  font-weight: 650;
+  margin: 0;
+}
+.zc-identity small {
+  display: block;
+  margin: 0.18rem 0 0.7rem;
+  font-size: 0.82rem;
+  color: var(--zc-muted);
+}
+.zc-identity button {
+  font-size: 0.86rem;
+}
+.zc-work-body {
+  min-width: 0;
+}
+.zc-panel-body h2 {
+  color: var(--zc-ink);
+  font-size: 1.18rem;
+  line-height: 1.35;
+  font-weight: 670;
+  margin: 0;
+}
+.zc-profile-form {
+  background: white;
+  border-radius: 1rem;
+  border: 1px solid var(--zc-line);
+  padding: clamp(1rem, 4vw, 1.65rem);
+}
+.zc-readout {
+  margin: 0.8rem 0 0;
+  display: grid;
+  gap: 0;
+}
+.zc-readout > div {
+  padding: 0.75rem 0;
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  gap: 0.75rem;
+  border-top: 1px solid #dbe4e8;
+}
+.zc-readout dt {
+  color: var(--zc-muted);
+  font-size: 0.9rem;
+}
+.zc-readout dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.zc-subnote {
+  color: var(--zc-muted);
+  line-height: 1.6;
+  margin: 0.5rem 0 0.9rem;
+}
+.zc-work-footer {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--zc-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  color: var(--zc-muted);
+  font-size: 0.85rem;
+  justify-content: space-between;
+}
+@media (max-width: 700px) {
+  .zc-workspace {
+    display: block;
+  }
+  .zc-rail {
+    margin-bottom: 1.5rem;
+    padding: 0.85rem 1rem;
+  }
+  .zc-rail nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+  .zc-rail-title {
+    margin: 0 0 0.35rem;
+  }
+  .zc-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 0.7rem;
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+    padding-top: 0.55rem;
+  }
+  .zc-identity p {
+    font-size: 0.85rem;
+  }
+  .zc-identity small {
+    margin: 0;
+  }
+  .zc-identity button {
+    margin-left: auto;
+  }
+  .zc-global-inner {
+    min-height: 3.5rem;
+  }
+  .zc-brand {
+    gap: 0.38rem;
+    font-size: 1.15rem;
+  }
+  .zc-brand svg {
+    width: 22px;
+  }
+  .zc-sim {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+  }
+  .zc-workspace,
+  .zc-account {
+    width: min(calc(100% - 1.5rem), 78rem);
+  }
+  .zc-account-entry {
+    width: min(calc(100% - 1.5rem), 30rem);
+  }
+}
+@media (max-width: 380px) {
+  .zc-global-inner {
+    width: calc(100% - 1rem);
+  }
+  .zc-global-tools {
+    gap: 0.35rem;
+  }
+  .zc-head-link {
+    font-size: 0.78rem;
+  }
+  .zc-readout > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .zc-auth-box {
+    padding: 1rem;
+  }
+  .zc-sim::before {
+    display: none;
+  }
+}

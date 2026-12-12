@@ -1,0 +1,108 @@
+.zc-eval-panel section,
+.zc-eval-record,
+.zc-eval-group {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zc-eval-caption {
+  font-size: 0.86rem;
+  color: var(--zc-muted);
+  margin: 1rem 0 0.65rem;
+}
+.zc-eval-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  align-items: start;
+}
+.zc-eval-group {
+  border-top: 3px solid #708995;
+  padding-top: 0.55rem;
+}
+.zc-eval-group--eligible {
+  border-color: #08776d;
+}
+.zc-eval-group--needs_review {
+  border-color: #995209;
+  grid-column: 1/-1;
+}
+.zc-eval-group h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 1.08rem;
+  margin: 0 0 0.55rem;
+}
+.zc-eval-group h3 span,
+.zc-eval-id {
+  font-size: 0.8rem;
+  color: var(--zc-muted);
+  font-weight: 400;
+}
+.zc-eval-record {
+  border-top: 1px solid #c9d9de;
+  padding: 1rem 0;
+}
+.zc-eval-context,
+.zc-eval-title,
+.zc-eval-details li > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem 0.6rem;
+  flex-wrap: wrap;
+}
+.zc-eval-title h4 {
+  font-size: 1.08rem;
+  line-height: 1.35;
+  margin: 0;
+}
+.zc-eval-context {
+  margin: 0.35rem 0 0;
+  font-weight: 570;
+}
+.zc-eval-context + .zc-subnote {
+  margin-top: 0.2rem;
+}
+.zc-eval-reason {
+  line-height: 1.52;
+  margin: 0.65rem 0;
+  max-width: 65ch;
+}
+.zc-eval-details > summary {
+  cursor: pointer;
+  color: #075e56;
+  font-weight: 650;
+  padding: 0.45rem 0.1rem;
+  min-height: 2.5rem;
+}
+.zc-eval-details > summary:focus-visible {
+  outline: 3px solid #08776d;
+  outline-offset: 3px;
+}
+.zc-eval-details > summary span {
+  font-weight: 450;
+}
+.zc-eval-details ol {
+  padding-left: 1.45rem;
+  list-style: decimal;
+  margin: 0.35rem 0;
+}
+.zc-eval-details li {
+  padding: 0.45rem 0 0.45rem 0.2rem;
+}
+.zc-eval-details li p {
+  margin: 0.2rem 0 0;
+  line-height: 1.5;
+}
+.zc-eval-worker {
+  margin-top: 0.8rem;
+}
+@media (max-width: 760px) {
+  .zc-eval-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zc-eval-group--needs_review {
+    grid-column: auto;
+  }
+}

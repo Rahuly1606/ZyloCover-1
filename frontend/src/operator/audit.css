@@ -1,0 +1,96 @@
+.zc-audit-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+  align-items: start;
+}
+.zc-audit-extra {
+  margin: 0.35rem 0 1.2rem;
+}
+.zc-audit-register-list {
+  padding: 0;
+  list-style: none;
+  margin: 0.65rem 0;
+}
+.zc-audit-entry {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+  gap: 1rem;
+  border-top: 1px solid #d1dfe2;
+  padding: 1.1rem 0;
+}
+.zc-audit-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.zc-audit-heading h2,
+.zc-audit-heading h3 {
+  margin: 0;
+}
+.zc-audit-when {
+  font-variant-numeric: tabular-nums;
+  color: #28495c;
+  font-size: 0.9rem;
+}
+.zc-audit-when small {
+  display: block;
+  text-transform: capitalize;
+}
+.zc-audit-ref {
+  margin: 0.35rem 0;
+  color: #28495c;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.zc-audit-ref span {
+  font-weight: 650;
+}
+.zc-audit-entry summary,
+.zc-audit-extra summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #116761;
+  font-weight: 650;
+}
+.zc-audit-entry details {
+  margin-top: 0.5rem;
+}
+.zc-audit-entry dl {
+  background: #f0f6f7;
+  border-radius: 0.5rem;
+  padding: 0.7rem 1rem;
+  margin: 0.55rem 0 0;
+}
+.zc-audit-entry dl div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+}
+.zc-audit-entry dt {
+  color: #39576b;
+  overflow-wrap: anywhere;
+}
+.zc-audit-entry dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .zc-audit-filters,
+  .zc-audit-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .zc-audit-when small {
+    display: inline;
+    margin-left: 0.6rem;
+  }
+  .zc-audit-when small::before {
+    content: ' / ';
+  }
+}

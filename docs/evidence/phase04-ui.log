@@ -1,0 +1,79 @@
+$ cd frontend && npm run lint
+
+> @zylocover/frontend@0.1.0 lint
+> eslint . --max-warnings=0
+
+$ npm run format:check
+
+> @zylocover/frontend@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+[warn] src/App.test.tsx
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+$ npx prettier --write src/App.test.tsx (format-only)
+src/App.test.tsx 143ms
+$ npm run lint && npm run format:check && npm test && npm run build
+
+> @zylocover/frontend@0.1.0 lint
+> eslint . --max-warnings=0
+
+
+> @zylocover/frontend@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> @zylocover/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /tmp/zylo-dev/frontend
+
+ ✓ src/ui.test.tsx (6 tests) 799ms
+ ✓ src/App.test.tsx (12 tests) 1700ms
+   ✓ connection status > keeps the prototype indicator visible while the request is pending  404ms
+ ✓ src/cover/cover.test.tsx (8 tests) 3225ms
+   ✓ worker plan and policy flows > compares only selected plans using actual returned terms  873ms
+   ✓ worker plan and policy flows > requests a server estimate, saves one draft, and retries activation on that draft  559ms
+   ✓ worker plan and policy flows > keeps saved terms on policy detail and confirms cancellation before changing it  385ms
+   ✓ admin plan catalogue > edits a particular revision only after review and preserves paise exactly  376ms
+   ✓ admin plan catalogue > shows a stale edit conflict without overwriting the newer version  357ms
+   ✓ admin plan catalogue > uses a returned template for creation and asks before archiving  466ms
+
+ Test Files  3 passed (3)
+      Tests  26 passed (26)
+   Start at  13:10:38
+   Duration  8.64s (transform 1.61s, setup 2.02s, collect 5.50s, tests 5.72s, environment 4.02s, prepare 1.47s)
+
+
+> @zylocover/frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 1976 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.64 kB │ gzip:   0.38 kB
+dist/assets/index-D5kJsNv9.css   25.98 kB │ gzip:   6.86 kB
+dist/assets/index-Ci9C-Bv6.js   538.62 kB │ gzip: 171.92 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.79s

@@ -1,0 +1,21 @@
+Docker Compose version 2.40.3+ds1-0ubuntu1~22.04.1
+
+$ docker-compose --env-file <synthetic fixture> -f compose.hosted.yaml config --quiet
+exit 0
+
+$ docker-compose --env-file <synthetic fixture> -f compose.hosted.yaml config --services
+ai
+backend
+frontend
+
+$ docker-compose --env-file <synthetic fixture> -f compose.hosted.yaml --profile demo-seed config --services
+ai
+backend
+frontend
+seed
+Resolved topology assertions passed: database credentials limited to backend and explicit seed, no dockerized mongo, no auto-seed.
+
+$ docker-compose --env-file <synthetic fixture> -f compose.yaml config --quiet
+exit 0
+
+No Docker daemon or external cluster was used. This is CLI validation, not container startup.

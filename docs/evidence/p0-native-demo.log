@@ -1,0 +1,90 @@
+$ node tools/demo.mjs --check
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+FastAPI: 200 and readiness assertion passed
+Local simulated demo accounts: 4 inserted; 0 unchanged.
+Seeded worker and admin logins, plan list and audit entries verified.
+Native demo stopped. Temporary replica set closed.
+
+$ EOF/enter shutdown test (without AI)
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+Local simulated demo accounts: 4 inserted; 0 unchanged.
+Seeded worker and admin logins, plan list and audit entries verified.
+Simulated prototype: http://127.0.0.1:37309
+This fresh database is removed on normal shutdown.
+Register a new worker, or restart with --show-password for access to the seeded accounts.
+Press Enter or Ctrl+C in this terminal to stop the demo.
+Native demo stopped. Temporary replica set closed.
+
+$ backend lint + focused tests
+
+> @zylocover/api@0.1.0 lint
+> eslint . --max-warnings 0
+
+TAP version 13
+# Subtest: health produces a correlated, non-cacheable success envelope
+ok 1 - health produces a correlated, non-cacheable success envelope
+  ---
+  duration_ms: 38.120428
+  type: 'test'
+  ...
+# Subtest: actual disconnected Mongoose connection reports unavailable
+ok 2 - actual disconnected Mongoose connection reports unavailable
+  ---
+  duration_ms: 6.550192
+  type: 'test'
+  ...
+# Subtest: driver exceptions never leak their message
+ok 3 - driver exceptions never leak their message
+  ---
+  duration_ms: 7.087167
+  type: 'test'
+  ...
+# Subtest: readiness rejects a standalone or secondary even if ping succeeds
+ok 4 - readiness rejects a standalone or secondary even if ping succeeds
+  ---
+  duration_ms: 0.370272
+  type: 'test'
+  ...
+# Subtest: unlisted origin and cross-site write with no origin are blocked
+ok 5 - unlisted origin and cross-site write with no origin are blocked
+  ---
+  duration_ms: 9.586855
+  type: 'test'
+  ...
+# Subtest: unknown paths return a safe error envelope
+ok 6 - unknown paths return a safe error envelope
+  ---
+  duration_ms: 7.060121
+  type: 'test'
+  ...
+# Subtest: health rejects unsupported query fields; JSON parsing has a safe error
+ok 7 - health rejects unsupported query fields; JSON parsing has a safe error
+  ---
+  duration_ms: 16.70332
+  type: 'test'
+  ...
+# Subtest: missing secrets and wildcard origins fail startup validation
+ok 8 - missing secrets and wildcard origins fail startup validation
+  ---
+  duration_ms: 2.037296
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 758.783586
+
+$ native backend binding configuration check
+Native default, explicit container bind and rejected unsupported host: passed
+
+$ SIGINT shutdown on an active native demo
+SIGINT exit=0, cleanup confirmed, frontend port closed; no demo password logged.

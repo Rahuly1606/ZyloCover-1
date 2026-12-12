@@ -1,0 +1,99 @@
+$ node --test tools/hosted.test.mjs tools/init-env.test.mjs
+TAP version 13
+# Subtest: each command has an exact argv, cwd and environment allowlist
+ok 1 - each command has an exact argv, cwd and environment allowlist
+  ---
+  duration_ms: 9.069925
+  type: 'test'
+  ...
+# Subtest: seed requires exact CLI confirmation; neither configuration source can downgrade production
+ok 2 - seed requires exact CLI confirmation; neither configuration source can downgrade production
+  ---
+  duration_ms: 6.007365
+  type: 'test'
+  ...
+# Subtest: only the selected fields are required; missing root values never fall back to stale shell settings
+ok 3 - only the selected fields are required; missing root values never fall back to stale shell settings
+  ---
+  duration_ms: 5.501863
+  type: 'test'
+  ...
+# Subtest: CLI help, malformed arguments and frontend do not require or load the root .env
+ok 4 - CLI help, malformed arguments and frontend do not require or load the root .env
+  ---
+  duration_ms: 227.317119
+  type: 'test'
+  ...
+# Subtest: CLI uses launcher-relative root, preserves child status and reports spawn failure without private input
+ok 5 - CLI uses launcher-relative root, preserves child status and reports spawn failure without private input
+  ---
+  duration_ms: 92.753778
+  type: 'test'
+  ...
+# Subtest: launcher forwards SIGTERM to its child and preserves the resulting status
+ok 6 - launcher forwards SIGTERM to its child and preserves the resulting status
+  ---
+  duration_ms: 167.714543
+  type: 'test'
+  ...
+# Subtest: real Vite serves the project /healthz on loopback without a root .env
+ok 7 - real Vite serves the project /healthz on loopback without a root .env
+  ---
+  duration_ms: 340.175196
+  type: 'test'
+  ...
+# Subtest: real FastAPI serves the project /health on loopback with only its key
+ok 8 - real FastAPI serves the project /health on loopback with only its key
+  ---
+  duration_ms: 891.963364
+  type: 'test'
+  ...
+# Subtest: new hosted setup opts out of local auto-seeding and never echoes generated secrets
+ok 9 - new hosted setup opts out of local auto-seeding and never echoes generated secrets
+  ---
+  duration_ms: 62.041599
+  type: 'test'
+  ...
+# Subtest: hosted upgrade appends missing keys only; retains comments, quoted URI, blanks and rerun bytes
+ok 10 - hosted upgrade appends missing keys only; retains comments, quoted URI, blanks and rerun bytes
+  ---
+  duration_ms: 68.540854
+  type: 'test'
+  ...
+# Subtest: legacy initializer keeps local opt-in and does not modify an existing file
+ok 11 - legacy initializer keeps local opt-in and does not modify an existing file
+  ---
+  duration_ms: 70.028311
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1867.781704
+
+$ cd ai && python -m pytest -q
+......                                                                   [100%]
+=============================== warnings summary ===============================
+../../zylo-weather-python/lib/python3.10/site-packages/fastapi/telemetry/_api.py:10
+  /tmp/zylo-weather-python/lib/python3.10/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 1 warning in 0.25s
+
+$ AI_OFFLINE=1 node tools/browser/e2e.mjs
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+Simulated demo accounts: 4 inserted; 0 unchanged.
+E2E: new worker registered and completed Mumbai delivery profile through the browser
+E2E: server quote matched frozen premium; worker confirmed active Shift Essential policy
+E2E: admin submitted a qualifying simulated rain event; worker saw seven saved passing rules
+E2E: dashboard and portal show 90000 paise simulated; receipt, ledger credit and worker notification linked
+E2E: identical replay retained the same event, payout, transaction and notification IDs; no additional debit or credit
+E2E PASS (AI service stopped; real Chromium, Express and MongoDB)

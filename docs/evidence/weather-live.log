@@ -1,0 +1,11 @@
+Isolated seed: 4 fictional users inserted.
+$ npm --prefix backend run ingest:once (public run 1; same disposable MongoDB; OpenAQ not configured)
+{"time":"2026-12-11T14:34:31.312Z","event":"weather.ingestion.summary","status":"completed","created":24,"duplicate":0,"rejected":0,"conflict":0,"error":0,"skipped":0}
+CLI stderr: 
+exit=0
+$ npm --prefix backend run ingest:once (public run 2; same disposable MongoDB; OpenAQ not configured)
+{"time":"2026-12-11T14:34:32.874Z","event":"weather.ingestion.summary","status":"completed","created":0,"duplicate":24,"rejected":0,"conflict":0,"error":0,"skipped":0}
+CLI stderr: 
+exit=0
+Real-provider DB counts: [{"_id":{"city":"Bengaluru","type":"aqi","provider":"open-meteo"},"count":2},{"_id":{"city":"Bengaluru","type":"heat","provider":"open-meteo"},"count":2},{"_id":{"city":"Bengaluru","type":"rain","provider":"open-meteo"},"count":2},{"_id":{"city":"Chennai","type":"aqi","provider":"open-meteo"},"count":2},{"_id":{"city":"Chennai","type":"heat","provider":"open-meteo"},"count":2},{"_id":{"city":"Chennai","type":"rain","provider":"open-meteo"},"count":2},{"_id":{"city":"Delhi","type":"aqi","provider":"open-meteo"},"count":2},{"_id":{"city":"Delhi","type":"heat","provider":"open-meteo"},"count":2},{"_id":{"city":"Delhi","type":"rain","provider":"open-meteo"},"count":2},{"_id":{"city":"Mumbai","type":"aqi","provider":"open-meteo"},"count":2},{"_id":{"city":"Mumbai","type":"heat","provider":"open-meteo"},"count":2},{"_id":{"city":"Mumbai","type":"rain","provider":"open-meteo"},"count":2}]
+Below-trigger Mumbai rain: {"value":0,"provider":"open-meteo","time":"2026-12-10T18:30:00.000Z","decisions":["INELIGIBLE"],"payouts":0}

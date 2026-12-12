@@ -1,0 +1,90 @@
+.zc-pay-head,
+.zc-pay-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  flex-wrap: wrap;
+}
+.zc-pay-head h3 {
+  font-size: 1.04rem;
+  font-weight: 680;
+  margin: 0;
+}
+.zc-pay-summary {
+  justify-content: flex-start;
+  align-items: center;
+}
+.zc-pay-latest {
+  margin: 0 0 1rem;
+  background: #f0f7f6;
+  border-top: 4px solid #08776d;
+  min-width: 0;
+}
+.zc-pay-latest .zc-pay-summary {
+  margin-top: 1rem;
+}
+.zc-pay-amount {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.24;
+}
+.zc-pay-amount strong {
+  font-family: var(--zc-heading);
+  font-size: clamp(1.5rem, 3.5vw, 2.3rem);
+  color: var(--zc-navy);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.zc-pay-amount span,
+.zc-pay-ref {
+  font-size: 0.85rem;
+  color: var(--zc-muted);
+}
+.zc-pay-record {
+  padding: 1rem 0;
+  border-top: 1px solid var(--zc-line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zc-pay-rows,
+.zc-pay-register .zc-field {
+  margin-top: 1rem;
+}
+.zc-pay-register .zc-field {
+  max-width: 20rem;
+}
+.zc-pay-ref,
+.zc-ledger-amount {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.zc-pay-register .zc-pay-detail {
+  padding: 0.25rem 0 0.5rem;
+}
+.zc-pay-detail summary {
+  color: #075e56;
+  font-weight: 650;
+  padding: 0.45rem 0;
+  cursor: pointer;
+}
+.zc-pay-detail summary:focus-visible {
+  outline: 3px solid #08776d;
+  outline-offset: 3px;
+}
+.zc-pay-latest .zc-actions,
+.zc-pay-record .zc-actions {
+  gap: 0.5rem 1rem;
+}
+@media (max-width: 450px) {
+  .zc-pay-amount strong {
+    font-size: 1.65rem;
+  }
+  .zc-pay-ref {
+    font-size: 0.8rem;
+  }
+  .zc-pay-head .zc-button {
+    min-height: 2.4rem;
+  }
+}

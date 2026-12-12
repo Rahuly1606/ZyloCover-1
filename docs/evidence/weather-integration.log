@@ -1,0 +1,198 @@
+TAP version 13
+# Subtest: forecast returns the next 72 UTC points, leaves nulls intact, and single-flights cities for 30 minutes
+ok 1 - forecast returns the next 72 UTC points, leaves nulls intact, and single-flights cities for 30 minutes
+  ---
+  duration_ms: 5.301463
+  type: 'test'
+  ...
+# Subtest: forecast requires both feeds for the selected city and briefly backs off after an outage
+ok 2 - forecast requires both feeds for the selected city and briefly backs off after an outage
+  ---
+  duration_ms: 3.442997
+  type: 'test'
+  ...
+# Subtest: forecast aborts a slow batch and returns a sanitized unavailable error
+ok 3 - forecast aborts a slow batch and returns a sanitized unavailable error
+  ---
+  duration_ms: 9.965672
+  type: 'test'
+  ...
+# Subtest: authenticated forecast route isolates malformed cities and never writes events or payouts
+ok 4 - authenticated forecast route isolates malformed cities and never writes events or payouts
+  ---
+  duration_ms: 3479.521353
+  type: 'test'
+  ...
+# Subtest: CPCB PM2.5 and PM10 breakpoints, interpolation, PM max, and severe cap
+ok 5 - CPCB PM2.5 and PM10 breakpoints, interpolation, PM max, and severe cap
+  ---
+  duration_ms: 1.296193
+  type: 'test'
+  ...
+# Subtest: absent, nonnumeric and negative PM values are not coerced
+ok 6 - absent, nonnumeric and negative PM values are not coerced
+  ---
+  duration_ms: 0.225338
+  type: 'test'
+  ...
+# Subtest: CAMS fallback uses same 16-hour rule per pollutant and skips missing values
+ok 7 - CAMS fallback uses same 16-hour rule per pollutant and skips missing values
+  ---
+  duration_ms: 0.601803
+  type: 'test'
+  ...
+# Subtest: OpenAQ paginates, coalesces window dates, computes hourly station medians and caches 24h
+ok 8 - OpenAQ paginates, coalesces window dates, computes hourly station medians and caches 24h
+  ---
+  duration_ms: 11.048531
+  type: 'test'
+  ...
+# Subtest: hourly station medians are taken before the day average
+ok 9 - hourly station medians are taken before the day average
+  ---
+  duration_ms: 1.094247
+  type: 'test'
+  ...
+# Subtest: at least 16 unique, unflagged and complete-in-window hours are needed per pollutant
+ok 10 - at least 16 unique, unflagged and complete-in-window hours are needed per pollutant
+  ---
+  duration_ms: 1.154056
+  type: 'test'
+  ...
+# Subtest: conflicting repeats from one sensor do not replace a trustworthy hour
+ok 11 - conflicting repeats from one sensor do not replace a trustworthy hour
+  ---
+  duration_ms: 0.557462
+  type: 'test'
+  ...
+# Subtest: an incomplete or capped discovery does not present partial station votes as a completed fetch
+ok 12 - an incomplete or capped discovery does not present partial station votes as a completed fetch
+  ---
+  duration_ms: 1.404752
+  type: 'test'
+  ...
+# Subtest: terminal 429 honors Retry-After across cities without exposing the error or credential
+ok 13 - terminal 429 honors Retry-After across cities without exposing the error or credential
+  ---
+  duration_ms: 0.857018
+  type: 'test'
+  ...
+# Subtest: key missing makes no calls; caller cancellation is not reported as an outage
+ok 14 - key missing makes no calls; caller cancellation is not reported as an outage
+  ---
+  duration_ms: 0.879032
+  type: 'test'
+  ...
+# Injected-fetch DB rows: Mumbai 2 rain / 2 heat / 2 AQI; Bengaluru 2 / 2 / 2; Chennai 2 / 2 / 2; Delhi 0 / 0 / 0 (fixture outage).
+# Synthetic provider replay: 18 created on first run, 18 duplicates on second; Chennai 24 mm below trigger: INELIGIBLE, 0 payouts.
+# Subtest: one batched writer preserves live provenance, skips broken city, and replays only identical duplicates
+ok 15 - one batched writer preserves live provenance, skips broken city, and replays only identical duplicates
+  ---
+  duration_ms: 3753.667767
+  type: 'test'
+  ...
+# Subtest: run overlap and one rejected write do not hide distinct outcomes
+ok 16 - run overlap and one rejected write do not hide distinct outcomes
+  ---
+  duration_ms: 6.780053
+  type: 'test'
+  ...
+# Subtest: configuration is opt-in and rejects invalid settings without leaking input
+ok 17 - configuration is opt-in and rejects invalid settings without leaking input
+  ---
+  duration_ms: 2.007651
+  type: 'test'
+  ...
+# Subtest: one request per batch uses four corresponding coordinates and selected hours/units
+ok 18 - one request per batch uses four corresponding coordinates and selected hours/units
+  ---
+  duration_ms: 5.168996
+  type: 'test'
+  ...
+# Subtest: malformed cities and misaligned/repeated labels never shift data to another city or fill gaps
+ok 19 - malformed cities and misaligned/repeated labels never shift data to another city or fill gaps
+  ---
+  duration_ms: 1.773547
+  type: 'test'
+  ...
+# Subtest: UTC-labeled precipitation sums exactly 24 real bins and ignores neighboring labels
+ok 20 - UTC-labeled precipitation sums exactly 24 real bins and ignores neighboring labels
+  ---
+  duration_ms: 0.373591
+  type: 'test'
+  ...
+# Subtest: heat uses the coolest of the three returned samples without rounding to a tier
+ok 21 - heat uses the coolest of the three returned samples without rounding to a tier
+  ---
+  duration_ms: 0.232123
+  type: 'test'
+  ...
+# Subtest: wrong measurement units, negative PM and malformed station rows do not become readings
+ok 22 - wrong measurement units, negative PM and malformed station rows do not become readings
+  ---
+  duration_ms: 0.220685
+  type: 'test'
+  ...
+# Subtest: parses timezone-less provider hour labels as UTC and discards overflow dates/offsets
+ok 23 - parses timezone-less provider hour labels as UTC and discards overflow dates/offsets
+  ---
+  duration_ms: 2.490106
+  type: 'test'
+  ...
+# Subtest: daily tumbling uses midnight IST and adds a full 30-minute buffer across month/year boundaries
+ok 24 - daily tumbling uses midnight IST and adds a full 30-minute buffer across month/year boundaries
+  ---
+  duration_ms: 1.032896
+  type: 'test'
+  ...
+# Subtest: heat windows are aligned to 0, 3, 6… IST and share no provider hour
+ok 25 - heat windows are aligned to 0, 3, 6… IST and share no provider hour
+  ---
+  duration_ms: 0.229363
+  type: 'test'
+  ...
+# Subtest: HTTP uses GET, never follows redirects, and retries network and 5xx with exponential jitter
+ok 26 - HTTP uses GET, never follows redirects, and retries network and 5xx with exponential jitter
+  ---
+  duration_ms: 22.582626
+  type: 'test'
+  ...
+# Subtest: 429 respects Retry-After seconds and HTTP dates
+ok 27 - 429 respects Retry-After seconds and HTTP dates
+  ---
+  duration_ms: 1.602168
+  type: 'test'
+  ...
+# Subtest: long Retry-After defers that origin without delaying fallback or leaking raw provider details
+ok 28 - long Retry-After defers that origin without delaying fallback or leaking raw provider details
+  ---
+  duration_ms: 1.77662
+  type: 'test'
+  ...
+# Subtest: a timeout also includes JSON body read and disposes of the timed-out stream
+ok 29 - a timeout also includes JSON body read and disposes of the timed-out stream
+  ---
+  duration_ms: 10.526575
+  type: 'test'
+  ...
+# Subtest: client cancellation interrupts noncooperative I/O and does not retry
+ok 30 - client cancellation interrupts noncooperative I/O and does not retry
+  ---
+  duration_ms: 0.660566
+  type: 'test'
+  ...
+# Subtest: malformed JSON, 4xx, oversized bodies and scalar data fail once without retries
+ok 31 - malformed JSON, 4xx, oversized bodies and scalar data fail once without retries
+  ---
+  duration_ms: 2.336722
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9489.708758

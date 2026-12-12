@@ -1,0 +1,73 @@
+$ cd frontend && npx --no-install prettier --write src/eligibility/Evaluations.test.tsx
+src/eligibility/Evaluations.test.tsx 219ms
+$ npm run lint && npm run format:check && npm test && npm run build
+
+> @zylocover/frontend@0.1.0 lint
+> eslint . --max-warnings=0
+
+
+> @zylocover/frontend@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> @zylocover/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /tmp/zylo-dev/frontend
+
+ ✓ src/eligibility/Evaluations.test.tsx (5 tests) 1875ms
+   ✓ saved eligibility explanations > loads only the signed-in worker scope and opens ordered reasons with a link to the stored terms  741ms
+   ✓ saved eligibility explanations > separates recorded outcomes and preserves source and operator-review semantics  375ms
+ ✓ src/weather/weather.test.tsx (7 tests) 2861ms
+   ✓ event simulator > sends just server-accepted input fields and binds an implicit end time at submit  1205ms
+   ✓ event simulator > sends the exact saved payload for Duplicate event, including the IST override converted to UTC  430ms
+   ✓ event simulator > offers an identical retry after ambiguous network failure instead of inventing success  325ms
+   ✓ event simulator > distinguishes a rejected event from an unknown outcome  332ms
+ ✓ src/cover/cover.test.tsx (8 tests) 4967ms
+   ✓ worker plan and policy flows > compares only selected plans using actual returned terms  850ms
+   ✓ worker plan and policy flows > requests a server estimate, saves one draft, and retries activation on that draft  795ms
+   ✓ worker plan and policy flows > keeps saved terms on policy detail and confirms cancellation before changing it  549ms
+   ✓ admin plan catalogue > edits a particular revision only after review and preserves paise exactly  730ms
+   ✓ admin plan catalogue > shows a stale edit conflict without overwriting the newer version  771ms
+   ✓ admin plan catalogue > uses a returned template for creation and asks before archiving  923ms
+ ✓ src/ui.test.tsx (6 tests) 660ms
+ ✓ src/App.test.tsx (12 tests) 1272ms
+
+ Test Files  5 passed (5)
+      Tests  38 passed (38)
+   Start at  13:29:31
+   Duration  11.39s (transform 1.13s, setup 2.67s, collect 6.76s, tests 11.63s, environment 6.27s, prepare 1.89s)
+
+
+> @zylocover/frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 1983 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.64 kB │ gzip:   0.38 kB
+dist/assets/index-BwkJpyko.css   30.15 kB │ gzip:   7.69 kB
+dist/assets/index-82Ts6bgq.js   567.08 kB │ gzip: 179.55 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.00s

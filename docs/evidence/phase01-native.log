@@ -1,0 +1,7 @@
+$ node tools/native-smoke.mjs
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+FastAPI: 200 and readiness assertion passed
+Browser entry HTML: 200; React mount present
+Native stack smoke PASS (not a Docker Compose test)

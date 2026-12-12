@@ -1,0 +1,5 @@
+compose.yaml: YAML parses; job defaults off and provider key is backend-only.
+compose.hosted.yaml: YAML parses; job defaults off and provider key is backend-only.
+.env.example: blank credential placeholders; no private .env loaded.
+backend/.env.example: blank credential placeholders; no private .env loaded.
+Static config check only; no Docker engine was started.

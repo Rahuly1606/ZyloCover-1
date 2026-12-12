@@ -1,0 +1,96 @@
+name: zylocover
+services:
+  mongo:
+    image: mongo:7.0.24
+    command: [mongod, --replSet, rs0, --bind_ip_all]
+    volumes: [mongo-data:/data/db]
+    networks: [private]
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "quit(db.adminCommand({ping:1}).ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  mongo-init:
+    image: mongo:7.0.24
+    networks: [private]
+    depends_on:
+      mongo: { condition: service_healthy }
+    entrypoint: [mongosh, 'mongodb://mongo:27017/?directConnection=true', --quiet, --eval]
+    command:
+      - |
+        try { rs.status(); } catch (e) {
+          if (e.code !== 94) throw e;
+          const r = rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]});
+          if (!r.ok) throw new Error('Replica set initialization failed');
+        }
+        for (let i=0; i<90; i++) {
+          if (db.hello().isWritablePrimary) quit(0);
+          sleep(1000);
+        }
+        quit(1);
+  seed:
+    build: ./backend
+    command: [node, src/seed.js]
+    environment:
+      NODE_ENV: development
+      MONGO_URI: mongodb://mongo:27017/zylocover?replicaSet=rs0
+      ENABLE_DEMO_SEED: ${ENABLE_DEMO_SEED:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Run node tools/init-env.mjs first}
+    depends_on:
+      mongo-init: { condition: service_completed_successfully }
+    networks: [private]
+    restart: 'no'
+  backend:
+    build: ./backend
+    environment:
+      NODE_ENV: development
+      PORT: '4000'
+      MONGO_URI: mongodb://mongo:27017/zylocover?replicaSet=rs0
+      JWT_SECRET: ${JWT_SECRET:?Run node tools/init-env.mjs first}
+      AI_INTERNAL_KEY: ${AI_INTERNAL_KEY:?Run node tools/init-env.mjs first}
+      AI_URL: http://ai:8000
+      WEATHER_INGEST_ENABLED: ${WEATHER_INGEST_ENABLED:-false}
+      WEATHER_INGEST_CRON: ${WEATHER_INGEST_CRON:-10 * * * *}
+      WEATHER_INGEST_RUN_ON_START: ${WEATHER_INGEST_RUN_ON_START:-true}
+      WEATHER_INGEST_LEADER: ${WEATHER_INGEST_LEADER:-true}
+      WEATHER_BACKFILL_WINDOWS: ${WEATHER_BACKFILL_WINDOWS:-2}
+      WEATHER_HTTP_TIMEOUT_MS: ${WEATHER_HTTP_TIMEOUT_MS:-10000}
+      OPENAQ_API_KEY: ${OPENAQ_API_KEY:-}
+      OPENAQ_RADIUS_M: ${OPENAQ_RADIUS_M:-25000}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    depends_on:
+      mongo-init: { condition: service_completed_successfully }
+    networks: [edge, private]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 8s
+      timeout: 4s
+      retries: 12
+  ai:
+    build: ./ai
+    networks: [private]
+    environment:
+      AI_INTERNAL_KEY: ${AI_INTERNAL_KEY:?Run node tools/init-env.mjs first}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=2).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 18
+  frontend:
+    build: ./frontend
+    ports: ['127.0.0.1:5173:80']
+    networks: [edge]
+    depends_on:
+      backend: { condition: service_healthy }
+      seed: { condition: service_completed_successfully }
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1/healthz']
+      interval: 8s
+      timeout: 4s
+      retries: 12
+volumes:
+  mongo-data:
+networks:
+  edge:
+  private:
+    internal: true

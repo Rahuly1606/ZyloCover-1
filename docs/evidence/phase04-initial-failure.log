@@ -1,0 +1,136 @@
+$ MONGOMS_DOWNLOAD_DIR=/tmp/zylo-mongo-bin MONGOMS_VERSION=7.0.24 node --test --test-concurrency=1 test/coverage.test.js test/seed.test.js
+TAP version 13
+# Subtest: plan reads, paging, sorting and archive filters are role scoped
+ok 1 - plan reads, paging, sorting and archive filters are role scoped
+  ---
+  duration_ms: 3177.264373
+  type: 'test'
+  ...
+# Subtest: premium comes from DB factors and rounds once to whole paise
+ok 2 - premium comes from DB factors and rounds once to whole paise
+  ---
+  duration_ms: 45.940394
+  type: 'test'
+  ...
+# Subtest: ill-formed money, thresholds, factors and waiting terms are rejected before versioning
+ok 3 - ill-formed money, thresholds, factors and waiting terms are rejected before versioning
+  ---
+  duration_ms: 46.27789
+  type: 'test'
+  ...
+# Subtest: draft locks quoted terms, area and premium across an admin revision and activation
+ok 4 - draft locks quoted terms, area and premium across an admin revision and activation
+  ---
+  duration_ms: 340.544893
+  type: 'test'
+  ...
+# Subtest: policy identity and status actions cannot cross workers or accept client authority
+ok 5 - policy identity and status actions cannot cross workers or accept client authority
+  ---
+  duration_ms: 175.474426
+  type: 'test'
+  ...
+# Subtest: concurrent drafts cannot stack; replay of active/cancelled transitions is idempotent
+not ok 6 - concurrent drafts cannot stack; replay of active/cancelled transitions is idempotent
+  ---
+  duration_ms: 112.887602
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/coverage.test.js:202:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        200,
+    +   500
+    -   409
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 200
+    1: 409
+  actual:
+    0: 200
+    1: 500
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/zylo-dev/backend/test/coverage.test.js:209:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: concurrent activation of the same draft records one transition
+not ok 7 - concurrent activation of the same draft records one transition
+  ---
+  duration_ms: 78.025933
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/coverage.test.js:225:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        200,
+    +   500
+    -   200
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 200
+    1: 200
+  actual:
+    0: 200
+    1: 500
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/zylo-dev/backend/test/coverage.test.js:231:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: elapsed end is exclusive, is audited once and frees the active slot
+not ok 8 - elapsed end is exclusive, is audited once and frees the active slot
+  ---
+  duration_ms: 95.221102
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/coverage.test.js:239:1'
+  failureType: 'testCodeFailure'
+  error: 'expected 200 "OK", got 409 "Conflict"'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/zylo-dev/backend/test/coverage.test.js:241:52)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+    Test._assertStatus (/tmp/zylo-dev/backend/node_modules/supertest/lib/test.js:535:14)
+    /tmp/zylo-dev/backend/node_modules/supertest/lib/test.js:591:13
+    Test._assertFunction (/tmp/zylo-dev/backend/node_modules/supertest/lib/test.js:568:13)
+    Test.assert (/tmp/zylo-dev/backend/node_modules/supertest/lib/test.js:432:23)
+    localAssert (/tmp/zylo-dev/backend/node_modules/supertest/lib/test.js:382:38)
+    Server.<anonymous> (/tmp/zylo-dev/backend/node_modules/supertest/lib/test.js:126:7)
+    Object.onceWrapper (node:events:633:28)
+    Server.emit (node:events:519:28)
+    emitCloseNT (node:net:2420:8)
+    process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+  ...
+# Subtest: opt-in seed preserves four identities and refuses an address collision
+ok 9 - opt-in seed preserves four identities and refuses an address collision
+  ---
+  duration_ms: 4690.842412
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 6
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11329.931577

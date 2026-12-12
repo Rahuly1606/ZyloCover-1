@@ -1,0 +1,11 @@
+$ node /tmp/zylo-phase05-browser.mjs
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+Local simulated demo accounts: 4 inserted; 0 unchanged.
+Mumbai monsoon deluge: HTTP 201, source=simulated, duplicate=false, stages=RECEIVED > VALIDATED > VERIFIED
+Delhi heatwave: HTTP 201, source=simulated, duplicate=false, stages=RECEIVED > VALIDATED > VERIFIED
+Delhi smog episode: HTTP 201, source=simulated, duplicate=false, stages=RECEIVED > VALIDATED > VERIFIED
+Below-threshold event: HTTP 201, source=simulated, duplicate=false, stages=RECEIVED > VALIDATED > VERIFIED
+Duplicate event: HTTP 200, source=simulated, duplicate=true, stages=RECEIVED > VALIDATED > VERIFIED
+Browser: 4 unique persisted observations, 2 in signed-in worker’s city, no uncaught page errors or mobile overflow.

@@ -1,0 +1,203 @@
+.zc-weather-head,
+.zc-weather-name {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.zc-weather-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.zc-weather-head h2 {
+  margin: 0;
+}
+.zc-weather-name {
+  line-height: 1.35;
+}
+.zc-weather-name svg {
+  color: var(--zc-mint);
+  flex-shrink: 0;
+}
+.zc-weather-record {
+  border-left: 4px solid var(--zc-mint);
+}
+.zc-weather-value {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  margin: 1.25rem 0 0.2rem;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+.zc-weather-value span {
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+.zc-weather-trace ol {
+  padding: 0;
+  list-style: none;
+  counter-reset: weather-step;
+  margin: 1rem 0 0;
+}
+.zc-weather-trace li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+  gap: 0.85rem;
+  align-items: start;
+  counter-increment: weather-step;
+  padding: 0.75rem 0;
+}
+.zc-weather-trace li::before {
+  content: counter(weather-step);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #075d53;
+  background: #deefeb;
+  border: 1px solid #90b6ae;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 1.7rem;
+  height: 1.7rem;
+  position: relative;
+  z-index: 1;
+}
+.zc-weather-trace li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 2rem;
+  left: 0.81rem;
+  bottom: -0.8rem;
+  width: 2px;
+  background: #c2d9d5;
+}
+.zc-weather-trace h3,
+.zc-weather-trace li p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.zc-weather-trace li p {
+  margin-top: 0.25rem;
+  line-height: 1.5;
+  color: var(--zc-muted);
+}
+.zc-weather-trace time {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--zc-muted);
+  padding-top: 0.25rem;
+}
+.zc-weather-form {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.25rem;
+}
+.zc-weather-form fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.zc-weather-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem 1.5rem;
+}
+.zc-weather-form-fields input,
+.zc-weather-form-fields select {
+  min-width: 0;
+  width: 100%;
+  color: #153546;
+}
+.zc-weather-form-fields .zc-weather-wide {
+  grid-column: 1/-1;
+}
+.zc-weather-replay {
+  display: grid;
+  gap: 0.4rem;
+  background: #f0f6f7;
+  border-left: 3px solid #08776d;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.zc-weather-replay p {
+  margin: 0;
+}
+.zc-weather-meter {
+  display: block;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.zc-weather-cell-note {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--zc-muted);
+  margin-top: 0.2rem;
+}
+.zc-weather-readings .zc-inline-link {
+  margin: 0;
+}
+@media (max-width: 650px) {
+  .zc-weather-form-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zc-weather-trace li {
+    grid-template-columns: 1.8rem minmax(0, 1fr);
+    gap: 0.35rem 0.7rem;
+  }
+  .zc-weather-trace time {
+    grid-column: 2;
+    padding-top: 0;
+  }
+}
+
+.zc-weather-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.8rem;
+}
+
+.zc-weather-forecast-link,
+.zc-forecast-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  align-items: baseline;
+}
+.zc-weather-forecast-link span {
+  color: var(--zc-muted);
+  font-size: 0.9rem;
+}
+.zc-forecast-controls {
+  align-items: end;
+  justify-content: space-between;
+}
+.zc-forecast-controls .zc-field {
+  width: min(18rem, 100%);
+}
+.zc-forecast-sheet {
+  border-top: 4px solid var(--zc-teal);
+}
+.zc-forecast-period {
+  width: min(16rem, 100%);
+  margin: 1rem 0;
+}
+.zc-forecast-table :is(th, td) {
+  padding-inline: 0.65rem;
+}
+.zc-forecast-table td span {
+  display: block;
+}
+.zc-forecast-credit {
+  margin-top: 1.15rem;
+}
+@media (max-width: 540px) {
+  .zc-forecast-table {
+    font-size: 0.79rem;
+  }
+  .zc-forecast-table :is(th, td) {
+    padding-inline: 0.35rem;
+  }
+}

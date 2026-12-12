@@ -1,0 +1,175 @@
+$ node --test --test-concurrency=1 test/settlement.test.js
+TAP version 13
+# Subtest: integer paise pricing rounds once, clamps both limits, and rejects non-eligible decisions
+ok 1 - integer paise pricing rounds once, clamps both limits, and rejects non-eligible decisions
+  ---
+  duration_ms: 2999.233534
+  type: 'test'
+  ...
+# Subtest: concurrent simulator requests and reprocessing yield one authorization, ledger entry, notice, and transition series
+not ok 2 - concurrent simulator requests and reprocessing yield one authorization, ledger entry, notice, and transition series
+  ---
+  duration_ms: 615.641388
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/settlement.test.js:133:1'
+  failureType: 'testCodeFailure'
+  error: 'Payout validation failed: simulated: Path `simulated` is immutable and strict mode is set to throw.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ValidationError'
+  stack: |-
+    Document.invalidate (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:3634:32)
+    applyDefaults (/tmp/zylo-dev/backend/node_modules/mongoose/lib/helpers/document/applyDefaults.js:78:13)
+    model.Document (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:188:31)
+    model.Model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:147:12)
+    new model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:5105:15)
+    Object.createModel (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:115:10)
+    Object.createModelAndInit (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:131:26)
+    completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3455:11)
+    Query._completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:2749:7)
+    /tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3707:10
+  ...
+# Subtest: competing events cannot spend the same annual allowance, even when all original decisions were eligible
+not ok 3 - competing events cannot spend the same annual allowance, even when all original decisions were eligible
+  ---
+  duration_ms: 743.858945
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/settlement.test.js:171:1'
+  failureType: 'testCodeFailure'
+  error: 'Payout validation failed: simulated: Path `simulated` is immutable and strict mode is set to throw.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ValidationError'
+  stack: |-
+    Document.invalidate (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:3634:32)
+    applyDefaults (/tmp/zylo-dev/backend/node_modules/mongoose/lib/helpers/document/applyDefaults.js:78:13)
+    model.Document (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:188:31)
+    model.Model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:147:12)
+    new model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:5105:15)
+    Object.createModel (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:115:10)
+    Object.createModelAndInit (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:131:26)
+    completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3455:11)
+    Query._completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:2749:7)
+    /tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3707:10
+  ...
+# {"time":"2026-12-11T08:24:14.995Z","event":"settlement.recovery.deferred"}
+# Subtest: a committed reservation survives an interruption, is protected against a competing event, and is resumed by recovery
+not ok 4 - a committed reservation survives an interruption, is protected against a competing event, and is resumed by recovery
+  ---
+  duration_ms: 269.678261
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/settlement.test.js:190:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'FAILED'
+    - 'PROCESSED'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'PROCESSED'
+  actual: 'FAILED'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/zylo-dev/backend/test/settlement.test.js:201:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a posting failure aborts balance, ledger, and paid notification; backoff retries only the original reservation
+not ok 5 - a posting failure aborts balance, ledger, and paid notification; backoff retries only the original reservation
+  ---
+  duration_ms: 202.742023
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/settlement.test.js:205:1'
+  failureType: 'testCodeFailure'
+  error: 'Payout validation failed: simulated: Path `simulated` is immutable and strict mode is set to throw.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ValidationError'
+  stack: |-
+    Document.invalidate (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:3634:32)
+    applyDefaults (/tmp/zylo-dev/backend/node_modules/mongoose/lib/helpers/document/applyDefaults.js:78:13)
+    model.Document (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:188:31)
+    model.Model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:147:12)
+    new model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:5105:15)
+    Object.createModel (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:115:10)
+    Object.createModelAndInit (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:131:26)
+    completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3455:11)
+    Query._completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:2749:7)
+    /tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3707:10
+  ...
+# Subtest: exhaustion is visible, audited, reserved but not paid; manual retry uses the original amount once and closes the failed event
+not ok 6 - exhaustion is visible, audited, reserved but not paid; manual retry uses the original amount once and closes the failed event
+  ---
+  duration_ms: 141.718868
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/settlement.test.js:226:1'
+  failureType: 'testCodeFailure'
+  error: 'Payout validation failed: simulated: Path `simulated` is immutable and strict mode is set to throw.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ValidationError'
+  stack: |-
+    Document.invalidate (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:3634:32)
+    applyDefaults (/tmp/zylo-dev/backend/node_modules/mongoose/lib/helpers/document/applyDefaults.js:78:13)
+    model.Document (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:188:31)
+    model.Model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:147:12)
+    new model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:5105:15)
+    Object.createModel (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:115:10)
+    Object.createModelAndInit (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:131:26)
+    completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3455:11)
+    Query._completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:2749:7)
+    /tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3707:10
+  ...
+# Subtest: rule review holds have no simulated credit, cannot be retried into payment, and never override a hard failure
+not ok 7 - rule review holds have no simulated credit, cannot be retried into payment, and never override a hard failure
+  ---
+  duration_ms: 169.169391
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/settlement.test.js:257:1'
+  failureType: 'testCodeFailure'
+  error: 'Payout validation failed: simulated: Path `simulated` is immutable and strict mode is set to throw.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ValidationError'
+  stack: |-
+    Document.invalidate (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:3634:32)
+    applyDefaults (/tmp/zylo-dev/backend/node_modules/mongoose/lib/helpers/document/applyDefaults.js:78:13)
+    model.Document (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:188:31)
+    model.Model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:147:12)
+    new model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:5105:15)
+    Object.createModel (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:115:10)
+    Object.createModelAndInit (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:131:26)
+    completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3455:11)
+    Query._completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:2749:7)
+    /tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3707:10
+  ...
+# Subtest: advice can only hold an otherwise eligible case; advisory outage cannot stop a deterministic credit
+not ok 8 - advice can only hold an otherwise eligible case; advisory outage cannot stop a deterministic credit
+  ---
+  duration_ms: 281.317896
+  type: 'test'
+  location: '/tmp/zylo-dev/backend/test/settlement.test.js:278:1'
+  failureType: 'testCodeFailure'
+  error: 'Payout validation failed: simulated: Path `simulated` is immutable and strict mode is set to throw.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ValidationError'
+  stack: |-
+    Document.invalidate (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:3634:32)
+    applyDefaults (/tmp/zylo-dev/backend/node_modules/mongoose/lib/helpers/document/applyDefaults.js:78:13)
+    model.Document (/tmp/zylo-dev/backend/node_modules/mongoose/lib/document.js:188:31)
+    model.Model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:147:12)
+    new model (/tmp/zylo-dev/backend/node_modules/mongoose/lib/model.js:5105:15)
+    Object.createModel (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:115:10)
+    Object.createModelAndInit (/tmp/zylo-dev/backend/node_modules/mongoose/lib/queryHelpers.js:131:26)
+    completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3455:11)
+    Query._completeOne (/tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:2749:7)
+    /tmp/zylo-dev/backend/node_modules/mongoose/lib/query.js:3707:10
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 1
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7838.923867

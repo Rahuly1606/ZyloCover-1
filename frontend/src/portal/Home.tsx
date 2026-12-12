@@ -1,0 +1,87 @@
+import { Link, useLocation, useOutletContext } from 'react-router-dom';
+import { occupationText, type User } from '../account/session';
+import { Card } from '../ui';
+import { LatestPayout } from '../payments/Payouts';
+
+export default function Home() {
+  const user = useOutletContext<User>(),
+    loc = useLocation();
+  if (user.role === 'admin')
+    return (
+      <section className="zc-panel-body">
+        <h1>Operator overview</h1>
+        <p className="zc-lead">Signed in as {user.displayName}.</p>
+        <Card>
+          <h2>Account access</h2>
+          <dl className="zc-readout">
+            <div>
+              <dt>Role</dt>
+              <dd>Administrator</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{user.email}</dd>
+            </div>
+          </dl>
+          <Link className="zc-inline-link" to="/admin/audit">
+            Inspect the audit log
+          </Link>
+        </Card>
+      </section>
+    );
+  return (
+    <section className="zc-panel-body">
+      <h1>Worker overview</h1>
+      <p className="zc-lead">Your demo workspace, {user.displayName}.</p>
+      {loc.state?.profileSaved && (
+        <p role="status" className="zc-message">
+          Work profile saved.
+        </p>
+      )}
+      <LatestPayout />
+      <p className="zc-subnote">
+        AI unavailable: this build has no trained advisory model. Your
+        eligibility and simulated payout use the rules in your policy.
+      </p>
+      <Card>
+        <h2>Your work profile</h2>
+        {user.profile ? (
+          <>
+            <dl className="zc-readout">
+              <div>
+                <dt>Working city</dt>
+                <dd>{user.profile.city}</dd>
+              </div>
+              <div>
+                <dt>Occupation</dt>
+                <dd>{occupationText[user.profile.occupation]}</dd>
+              </div>
+              <div>
+                <dt>Platform</dt>
+                <dd>{user.profile.platform}</dd>
+              </div>
+            </dl>
+            <div className="zc-actions">
+              <Link to="/worker/plans" className="zc-inline-link">
+                Browse plans for your work profile
+              </Link>
+              <Link to="/worker/profile" className="zc-inline-link">
+                Edit work profile
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="zc-subnote">
+              No work profile yet. Set a city, occupation and platform for the
+              simulation.
+            </p>
+            <Link to="/worker/profile" className="zc-inline-link">
+              Complete work profile
+            </Link>
+          </>
+        )}
+      </Card>
+    </section>
+  );
+}

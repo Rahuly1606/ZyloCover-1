@@ -1,0 +1,329 @@
+/* A weekly shift receipt on a quiet depot workbench. In narrow views the
+   receipt follows the form and wide evidence tables scroll inside the rail. */
+.zc-week-page {
+  --receipt-ink: #102b45;
+  --receipt-teal: #08776d;
+  --receipt-fog: #f0f6f7;
+  --receipt-amber: #995209;
+  --receipt-line: #c5d7da;
+  min-width: 0;
+}
+.zc-week-heading {
+  margin-block-end: clamp(1.45rem, 3vw, 2.4rem);
+}
+.zc-week-heading .zc-lead {
+  margin-block-end: 1.05rem;
+}
+.zc-week-disclaimer {
+  background: #fff;
+  border-inline-start: 3px solid var(--receipt-teal);
+  padding: 0.65rem 0.9rem;
+  max-width: 72ch;
+  color: var(--receipt-ink);
+  font-size: 0.9rem;
+}
+.zc-week-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+  gap: clamp(0.95rem, 2vw, 1.5rem);
+  align-items: start;
+}
+.zc-week-form-card,
+.zc-week-form,
+.zc-week-quote-slot,
+.zc-week-receipt {
+  min-width: 0;
+}
+.zc-week-form {
+  max-width: none;
+  margin-block-start: 1rem;
+}
+.zc-week-form label {
+  line-height: 1.35;
+}
+.zc-week-note {
+  color: #48616f;
+  font-size: 0.91rem;
+  line-height: 1.55;
+  margin-block: 0.4rem 0.85rem;
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+.zc-week-form textarea {
+  resize: vertical;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #8a9ea9;
+  border-radius: 0.45rem;
+  background-color: #fff;
+  color: var(--receipt-ink);
+}
+.zc-week-receipt {
+  background: #fff;
+  border: 1px solid var(--receipt-line);
+  border-block-start: 4px solid var(--receipt-teal);
+  border-block-end-style: dashed;
+  border-radius: 0.68rem 0.68rem 0.25rem 0.25rem;
+  padding: clamp(1rem, 2.1vw, 1.45rem);
+  box-shadow: 0 8px 18px -17px #102b4577;
+}
+.zc-week-receipt-head,
+.zc-week-section-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  color: var(--receipt-teal);
+}
+.zc-week-receipt-head h3 {
+  margin-inline-end: auto;
+}
+.zc-week-due {
+  color: var(--receipt-ink);
+  margin-block: 0.85rem 0.65rem;
+  padding-block: 0.85rem 1rem;
+  border-top: 1px dashed var(--receipt-line);
+  border-bottom: 1px dashed var(--receipt-line);
+}
+.zc-week-due p {
+  overflow-wrap: anywhere;
+}
+.zc-week-total {
+  font-family: var(--zc-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  margin: 0.35rem 0 0.45rem;
+  color: var(--receipt-ink);
+}
+.zc-week-total strong {
+  font-size: clamp(2.1rem, 4.5vw, 3.35rem);
+  font-weight: 740;
+}
+.zc-week-total span {
+  font-size: 1rem;
+  font-weight: 540;
+  letter-spacing: 0;
+}
+.zc-week-warning {
+  border-inline-start: 3px solid var(--receipt-amber);
+  background: #fff3e4;
+  padding: 0.65rem 0.85rem;
+  color: #693508;
+  border-radius: 0 0.4rem 0.4rem 0;
+  overflow-wrap: anywhere;
+}
+.zc-week-warning .zc-button {
+  margin-block-start: 0.65rem;
+  text-align: start;
+}
+.zc-week-details {
+  background: var(--receipt-fog);
+  border: 1px solid var(--receipt-line);
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.5rem;
+  min-width: 0;
+  margin-block-start: 0.8rem;
+}
+.zc-week-details summary {
+  color: var(--receipt-ink);
+  font-weight: 680;
+  min-height: 1.9rem;
+  padding-block: 0.2rem;
+}
+.zc-week-details p {
+  overflow-wrap: anywhere;
+}
+.zc-week-risk {
+  display: grid;
+  gap: 0.65rem;
+  margin-block: 0.85rem 0.2rem;
+}
+.zc-week-risk section {
+  border-top: 1px solid var(--receipt-line);
+  padding-top: 0.65rem;
+}
+.zc-week-risk h4 {
+  color: var(--receipt-ink);
+}
+.zc-week-risk p {
+  font-size: 0.88rem;
+}
+.zc-week-risk .zc-week-note {
+  margin-block: 0.2rem 0;
+}
+.zc-week-section {
+  margin-block-start: clamp(1.55rem, 3.1vw, 2.25rem);
+  border-top: 1px solid var(--receipt-line);
+  padding-top: 1.05rem;
+  min-width: 0;
+}
+.zc-week-section h2 {
+  font-size: 1.28rem;
+}
+.zc-week-section-rail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.55rem 1.3rem;
+  margin-block-end: 0.8rem;
+}
+.zc-week-subheading {
+  margin-block: 1.25rem 0.45rem;
+}
+.zc-week-scroll {
+  border-radius: 0.55rem;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+.zc-week-scroll .zc-table-wrap {
+  overflow: visible;
+}
+.zc-week-table {
+  background: #fff;
+  min-width: 34rem;
+}
+.zc-week-table :is(td, th) {
+  vertical-align: top;
+}
+.zc-week-table td {
+  font-variant-numeric: tabular-nums;
+}
+.zc-week-table caption {
+  background: var(--receipt-fog);
+  text-align: start;
+}
+.zc-week-compare td {
+  min-width: 10.25rem;
+}
+.zc-week-compare .zc-week-recommended {
+  background: #eaf6f1;
+}
+.zc-week-plan-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+.zc-week-money {
+  color: var(--receipt-ink);
+  font-weight: 670;
+}
+.zc-week-history,
+.zc-week-backtest-output:not(:empty) {
+  margin-block-start: 0.85rem;
+}
+.zc-week-history .zc-chart {
+  margin-block-start: 1.1rem;
+}
+.zc-week-history .zc-chart-inner {
+  width: 100%;
+  min-width: 0;
+}
+.zc-week-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  border-bottom: 1px solid var(--receipt-line);
+  padding-bottom: 0.5rem;
+}
+.zc-week-nav [aria-pressed='true'],
+.zc-week-compare [aria-pressed='true'] {
+  color: #0b534a;
+  background: #dcefe9;
+}
+.zc-week-nav + .zc-week-section {
+  margin-top: 0.45rem;
+  border: none;
+}
+.zc-week-filter {
+  min-width: min(100%, 13rem);
+  max-width: 18rem;
+}
+.zc-week-watch-summary {
+  font-size: 0.9rem;
+  margin-block: 0.45rem 0.55rem;
+  color: var(--receipt-ink);
+}
+.zc-week-preview-admin {
+  min-width: 0;
+  margin-block-start: 0.9rem;
+}
+.zc-week-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.zc-week-row-actions .zc-button {
+  padding-inline: 0.55rem;
+}
+.zc-week-editor {
+  margin-block: 1rem;
+}
+.zc-week-fields,
+.zc-week-tier-editor {
+  display: grid;
+  gap: 0.65rem 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.zc-week-tier-editor {
+  grid-template-columns:
+    minmax(6rem, 0.65fr) minmax(8rem, 1fr) minmax(8rem, 1fr)
+    auto;
+  align-items: end;
+  padding-block: 0.55rem;
+}
+.zc-week-peril-editor {
+  min-width: 0;
+  border: 1px solid var(--receipt-line);
+  border-radius: 0.55rem;
+  padding: 0.7rem 0.85rem;
+}
+.zc-week-peril-editor legend {
+  color: var(--receipt-ink);
+  font-weight: 680;
+  padding-inline: 0.15rem;
+}
+.zc-week-form .zc-week-checks,
+.zc-week-form .zc-week-checks label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.zc-week-form .zc-week-checks input {
+  width: 1rem;
+  min-height: auto;
+  height: 1rem;
+  padding: 0;
+  accent-color: var(--receipt-teal);
+}
+.zc-week-revisions {
+  display: grid;
+  gap: 0.7rem;
+}
+.zc-week-revisions .zc-week-details p {
+  font-size: 0.9rem;
+}
+@media (max-width: 1024px) {
+  .zc-week-tier-editor {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .zc-week-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 440px) {
+  .zc-week-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zc-week-section-rail > .zc-button {
+    max-width: 100%;
+  }
+}

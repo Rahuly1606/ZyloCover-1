@@ -1,0 +1,19 @@
+$ AI_OFFLINE=1 node tools/browser/e2e.mjs
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+Local simulated demo accounts: 4 inserted; 0 unchanged.
+E2E: new worker registered and completed Mumbai delivery profile through the browser
+E2E: server quote matched frozen premium; worker confirmed active Shift Essential policy
+E2E: admin submitted a qualifying simulated rain event; worker saw seven saved passing rules
+AssertionError [ERR_ASSERTION]: /api/v1/payouts: expected HTTP 200, got 404
+
+404 !== 200
+
+    at body (file:///tmp/zylo-dev/tools/browser/e2e.mjs:23:10)
+    at read (file:///tmp/zylo-dev/tools/browser/e2e.mjs:38:10)
+    at async Promise.all (index 0)
+    at async simulatedLedger (file:///tmp/zylo-dev/tools/browser/e2e.mjs:63:44)
+    at async journey (file:///tmp/zylo-dev/tools/browser/e2e.mjs:164:20)
+    at async withStack (file:///tmp/zylo-dev/tools/native-stack.mjs:49:12)
+    at async file:///tmp/zylo-dev/tools/browser/e2e.mjs:197:7

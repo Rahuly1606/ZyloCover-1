@@ -1,0 +1,65 @@
+# Standalone (-f compose.hosted.yaml), not an override. Even extending just ai
+# from compose.yaml would interpolate the local seed's required DEMO_PASSWORD.
+name: zylocover-hosted
+
+x-hosted-db: &hosted-db
+  NODE_ENV: development
+  MONGO_MODE: hosted
+  MONGO_URI: ${MONGO_URI:?Set MONGO_URI in the root .env or deployment environment}
+  MONGO_DB_NAME: # Pass through if supplied; otherwise let the app use the URI.
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      <<: *hosted-db
+      PORT: '4000'
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env or deployment environment}
+      AI_INTERNAL_KEY: ${AI_INTERNAL_KEY:?Set AI_INTERNAL_KEY in the root .env or deployment environment}
+      AI_URL: http://ai:8000
+      WEATHER_INGEST_ENABLED: ${WEATHER_INGEST_ENABLED:-false}
+      WEATHER_INGEST_CRON: ${WEATHER_INGEST_CRON:-10 * * * *}
+      WEATHER_INGEST_RUN_ON_START: ${WEATHER_INGEST_RUN_ON_START:-true}
+      WEATHER_INGEST_LEADER: ${WEATHER_INGEST_LEADER:-true}
+      WEATHER_BACKFILL_WINDOWS: ${WEATHER_BACKFILL_WINDOWS:-2}
+      WEATHER_HTTP_TIMEOUT_MS: ${WEATHER_HTTP_TIMEOUT_MS:-10000}
+      OPENAQ_API_KEY: ${OPENAQ_API_KEY:-}
+      OPENAQ_RADIUS_M: ${OPENAQ_RADIUS_M:-25000}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    networks: [edge, private]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 8s
+      timeout: 4s
+      retries: 12
+
+  ai:
+    build: ./ai
+    environment:
+      AI_INTERNAL_KEY: ${AI_INTERNAL_KEY:?Set AI_INTERNAL_KEY in the root .env or deployment environment}
+    networks: [private]
+
+  frontend:
+    build: ./frontend
+    ports: ['127.0.0.1:5173:80']
+    networks: [edge]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  # One-off only: docker compose -f compose.hosted.yaml run --rm --build --no-deps -e HOSTED_SEED_CONFIRM=zylocover_demo seed
+  seed:
+    profiles: [demo-seed]
+    build: ./backend
+    entrypoint: [node, src/seed.js]
+    environment:
+      <<: *hosted-db
+      ENABLE_DEMO_SEED: 'true'
+      HOSTED_SEED_CONFIRM: '' # Never inherit confirmation from .env or the shell.
+      DEMO_PASSWORD:
+    networks: [edge]
+    restart: 'no'
+
+networks:
+  edge: # Outbound access for backend/seed to reach the hosted database.
+  private:
+    internal: true

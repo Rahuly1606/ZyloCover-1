@@ -1,0 +1,77 @@
+$ PYTHON=<isolated runtime> node --test tools/hosted.test.mjs tools/init-env.test.mjs
+TAP version 13
+# Subtest: each command has an exact argv, cwd and environment allowlist
+ok 1 - each command has an exact argv, cwd and environment allowlist
+  ---
+  duration_ms: 4.818656
+  type: 'test'
+  ...
+# Subtest: seed requires exact CLI confirmation; neither configuration source can downgrade production
+ok 2 - seed requires exact CLI confirmation; neither configuration source can downgrade production
+  ---
+  duration_ms: 5.239149
+  type: 'test'
+  ...
+# Subtest: only the selected fields are required; missing root values never fall back to stale shell settings
+ok 3 - only the selected fields are required; missing root values never fall back to stale shell settings
+  ---
+  duration_ms: 3.29182
+  type: 'test'
+  ...
+# Subtest: CLI help, malformed arguments and frontend do not require or load the root .env
+ok 4 - CLI help, malformed arguments and frontend do not require or load the root .env
+  ---
+  duration_ms: 246.696134
+  type: 'test'
+  ...
+# Subtest: CLI uses launcher-relative root, preserves child status and reports spawn failure without private input
+ok 5 - CLI uses launcher-relative root, preserves child status and reports spawn failure without private input
+  ---
+  duration_ms: 100.749263
+  type: 'test'
+  ...
+# Subtest: launcher forwards SIGTERM to its child and preserves the resulting status
+ok 6 - launcher forwards SIGTERM to its child and preserves the resulting status
+  ---
+  duration_ms: 176.865356
+  type: 'test'
+  ...
+# Subtest: real Vite serves the project /healthz on loopback without a root .env
+ok 7 - real Vite serves the project /healthz on loopback without a root .env
+  ---
+  duration_ms: 345.416454
+  type: 'test'
+  ...
+# Subtest: real FastAPI serves the project /health on loopback with only its key
+ok 8 - real FastAPI serves the project /health on loopback with only its key
+  ---
+  duration_ms: 964.936763
+  type: 'test'
+  ...
+# Subtest: new hosted setup opts out of local auto-seeding and never echoes generated secrets
+ok 9 - new hosted setup opts out of local auto-seeding and never echoes generated secrets
+  ---
+  duration_ms: 39.424996
+  type: 'test'
+  ...
+# Subtest: hosted upgrade appends missing keys only; retains comments, quoted URI, blanks and rerun bytes
+ok 10 - hosted upgrade appends missing keys only; retains comments, quoted URI, blanks and rerun bytes
+  ---
+  duration_ms: 77.327705
+  type: 'test'
+  ...
+# Subtest: legacy initializer keeps local opt-in and does not modify an existing file
+ok 11 - legacy initializer keeps local opt-in and does not modify an existing file
+  ---
+  duration_ms: 73.548881
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1928.71348

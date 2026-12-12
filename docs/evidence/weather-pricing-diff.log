@@ -1,0 +1,114 @@
+The selected folder has no .git; an isolated scratch snapshot was used without copying .env.
+
+$ git diff --stat <pre-task-snapshot>
+ .env.example                                    |  13 +
+ DEVELOPMENT_LOG.md                              |  10 +
+ README.md                                       |   4 +-
+ TESTING.md                                      |  31 +
+ backend/.env.example                            |  13 +
+ backend/package-lock.json                       |  10 +
+ backend/package.json                            |   5 +-
+ backend/src/config/weather.js                   |  48 ++
+ backend/src/controllers/forecast.js             |  11 +
+ backend/src/controllers/pricing.js              |  40 ++
+ backend/src/domain/cities.js                    |   8 +
+ backend/src/domain/planTerms.js                 |   6 +-
+ backend/src/fixtures/coverage.js                |   2 +-
+ backend/src/fixtures/weeklyPricing.js           | 114 ++++
+ backend/src/jobs/ingestOnce.js                  |  43 ++
+ backend/src/jobs/pricingCalibrate.js            |  99 +++
+ backend/src/jobs/weatherIngestion.js            | 204 ++++++
+ backend/src/models/Plan.js                      |   9 +-
+ backend/src/models/PricingHistory.js            |  83 +++
+ backend/src/models/PricingSettings.js           | 111 ++++
+ backend/src/models/User.js                      |   3 +-
+ backend/src/models/WeeklyPlan.js                |  97 +++
+ backend/src/routes/forecast.js                  |  10 +
+ backend/src/routes/index.js                     |   4 +
+ backend/src/routes/pricing.js                   |  19 +
+ backend/src/seed.js                             |   4 +-
+ backend/src/server.js                           |  12 +
+ backend/src/services/forecastService.js         | 113 ++++
+ backend/src/services/plans.js                   |  12 +-
+ backend/src/services/policies.js                |   5 +-
+ backend/src/services/pricingCatalogue.js        | 277 ++++++++
+ backend/src/services/pricingHistory.js          | 406 ++++++++++++
+ backend/src/services/pricingService.js          | 268 ++++++++
+ backend/src/utils/log.js                        |  21 +-
+ backend/src/validation/pricing.js               |  97 +++
+ backend/src/weather/cpcbAqi.js                  |  63 ++
+ backend/src/weather/http.js                     | 232 +++++++
+ backend/src/weather/openMeteoClient.js          | 155 +++++
+ backend/src/weather/openaqClient.js             | 274 ++++++++
+ backend/src/weather/windows.js                  |  76 +++
+ backend/test/forecast.test.js                   | 223 +++++++
+ backend/test/pricing-api.test.js                | 274 ++++++++
+ backend/test/pricing-history.test.js            | 252 +++++++
+ backend/test/pricing-math.test.js               | 255 ++++++++
+ backend/test/weather-air-quality.test.js        | 306 +++++++++
+ backend/test/weather-ingestion.test.js          | 193 ++++++
+ backend/test/weather-open-meteo.test.js         | 138 ++++
+ backend/test/weather-windows-http.test.js       | 230 +++++++
+ compose.hosted.yaml                             |   8 +
+ compose.yaml                                    |   8 +
+ docs/evidence/pricing-browser.log               |   6 +
+ docs/evidence/pricing-calibration.log           |  57 ++
+ docs/evidence/pricing-fixture.log               | 101 +++
+ docs/evidence/weather-backend.log               | 659 +++++++++++++++++++
+ docs/evidence/weather-e2e.log                   |  11 +
+ docs/evidence/weather-frontend.log              |  69 ++
+ docs/evidence/weather-integration.log           | 198 ++++++
+ docs/evidence/weather-launchers.log             |  77 +++
+ docs/evidence/weather-live-first-attempt.log    |  11 +
+ docs/evidence/weather-live.log                  |  11 +
+ docs/evidence/weather-pricing-backend.log       | 837 ++++++++++++++++++++++++
+ docs/evidence/weather-pricing-config.log        |   5 +
+ docs/evidence/weather-pricing-frontend.log      |  80 +++
+ docs/evidence/weather-pricing-regressions.log   |  99 +++
+ docs/evidence/weather-pytest.log                |   9 +
+ docs/live-weather.md                            |  23 +
+ docs/screenshots/weekly-loss-ratio.png          | Bin 0 -> 126496 bytes
+ docs/screenshots/weekly-receipt-mobile.png      | Bin 0 -> 58825 bytes
+ docs/weekly-pricing.md                          |  46 ++
+ frontend/src/account/session.ts                 |   2 +-
+ frontend/src/cover/AdminPlans.tsx               |   5 +-
+ frontend/src/cover/domain.ts                    |   2 +-
+ frontend/src/cover/editor-data.ts               |   5 +-
+ frontend/src/portal/routes.ts                   |  21 +
+ frontend/src/weather/Forecast.tsx               | 161 +++++
+ frontend/src/weather/ObservationPages.tsx       |  34 +-
+ frontend/src/weather/ObservationRecord.tsx      |  15 +-
+ frontend/src/weather/observations.ts            |  10 +
+ frontend/src/weather/weather.css                |  43 ++
+ frontend/src/weather/weather.test.tsx           | 129 ++++
+ frontend/src/weekly/AdminWeeklyPricing.tsx      | 541 +++++++++++++++
+ frontend/src/weekly/PreviewQuote.tsx            | 598 +++++++++++++++++
+ frontend/src/weekly/WeeklyChart.tsx             |  61 ++
+ frontend/src/weekly/WeeklyPlanEditor.tsx        | 382 +++++++++++
+ frontend/src/weekly/WeeklyRouteEntry.tsx        |  20 +
+ frontend/src/weekly/WeeklySheet.tsx             | 137 ++++
+ frontend/src/weekly/WorkerBenefitCalculator.tsx |  17 +
+ frontend/src/weekly/contracts.ts                | 239 +++++++
+ frontend/src/weekly/weekly.css                  | 329 ++++++++++
+ frontend/src/weekly/weekly.test.tsx             | 459 +++++++++++++
+ tools/browser/weekly.mjs                        |  86 +++
+ tools/hosted.mjs                                |   4 +
+ tools/native-stack.mjs                          |   2 +-
+ 93 files changed, 10477 insertions(+), 23 deletions(-)
+
+$ git diff --exit-code <pre-task-snapshot> -- <protected files>
+exit=0; 14 protected source files unchanged.
+backend/src/domain/eligibility.js
+backend/src/domain/payout.js
+backend/src/jobs/settlementRecovery.js
+backend/src/models/Event.js
+backend/src/models/Payout.js
+backend/src/models/Transaction.js
+backend/src/services/eligibility.js
+backend/src/services/eventPipeline.js
+backend/src/services/events.js
+backend/src/services/settlement.js
+backend/src/services/settlementAuthorization.js
+backend/src/services/settlementPosting.js
+backend/src/services/settlementRecords.js
+backend/src/validation/events.js

@@ -1,0 +1,142 @@
+$ cd frontend && npm run lint && npm run format:check && npm test && npm run build
+
+> @zylocover/frontend@0.1.0 lint
+> eslint . --max-warnings=0
+
+
+> @zylocover/frontend@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> @zylocover/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /tmp/zylo-dev/frontend
+
+ ✓ src/weather/weather.test.tsx (7 tests) 1758ms
+   ✓ event simulator > sends just server-accepted input fields and binds an implicit end time at submit  816ms
+ ✓ src/payments/payments.test.tsx (9 tests) 1771ms
+   ✓ worker settlement records > refreshes the overview and links the exact policy/event explanation  609ms
+   ✓ operator settlement desk > requires confirmation and shows the reread rather than inferring payment  316ms
+ ✓ src/cover/cover.test.tsx (8 tests) 2953ms
+   ✓ worker plan and policy flows > compares only selected plans using actual returned terms  598ms
+   ✓ worker plan and policy flows > requests a server estimate, saves one draft, and retries activation on that draft  466ms
+   ✓ admin plan catalogue > edits a particular revision only after review and preserves paise exactly  373ms
+   ✓ admin plan catalogue > shows a stale edit conflict without overwriting the newer version  455ms
+   ✓ admin plan catalogue > uses a returned template for creation and asks before archiving  513ms
+ ✓ src/eligibility/Evaluations.test.tsx (5 tests) 1159ms
+   ✓ saved eligibility explanations > loads only the signed-in worker scope and opens ordered reasons with a link to the stored terms  418ms
+ ✓ src/ui.test.tsx (6 tests) 564ms
+ ✓ src/App.test.tsx (12 tests) 1224ms
+ ✓ src/operator/AuditLog.test.tsx (3 tests) 433ms
+
+ Test Files  7 passed (7)
+      Tests  50 passed (50)
+   Start at  14:09:03
+   Duration  10.42s (transform 972ms, setup 1.95s, collect 6.84s, tests 9.86s, environment 5.62s, prepare 1.58s)
+
+
+> @zylocover/frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+src/operator/AuditLog.test.tsx(71,19): error TS2345: Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
+  Type 'undefined' is not assignable to type 'HTMLElement'.
+src/operator/AuditLog.test.tsx(72,19): error TS2345: Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
+  Type 'undefined' is not assignable to type 'HTMLElement'.
+src/operator/AuditLog.test.tsx(73,19): error TS2345: Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
+  Type 'undefined' is not assignable to type 'HTMLElement'.
+src/operator/AuditLog.test.tsx(74,19): error TS2345: Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
+  Type 'undefined' is not assignable to type 'HTMLElement'.
+src/operator/AuditLog.test.tsx(75,19): error TS2345: Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
+  Type 'undefined' is not assignable to type 'HTMLElement'.
+src/operator/AuditLog.test.tsx(76,28): error TS2345: Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
+  Type 'undefined' is not assignable to type 'HTMLElement'.
+src/operator/AuditLog.test.tsx(77,19): error TS2345: Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
+  Type 'undefined' is not assignable to type 'HTMLElement'.
+src/operator/AuditLog.test.tsx(78,12): error TS18048: 'obs' is possibly 'undefined'.
+src/operator/AuditLog.test.tsx(79,19): error TS2345: Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
+  Type 'undefined' is not assignable to type 'HTMLElement'.
+
+$ cd frontend && npm run lint && npm run format:check && npm test && npm run build  # stricter fixture row guard
+
+> @zylocover/frontend@0.1.0 lint
+> eslint . --max-warnings=0
+
+
+> @zylocover/frontend@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> @zylocover/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /tmp/zylo-dev/frontend
+
+ ✓ src/payments/payments.test.tsx (9 tests) 1669ms
+   ✓ worker settlement records > refreshes the overview and links the exact policy/event explanation  558ms
+   ✓ operator settlement desk > requires confirmation and shows the reread rather than inferring payment  313ms
+ ✓ src/weather/weather.test.tsx (7 tests) 1726ms
+   ✓ event simulator > sends just server-accepted input fields and binds an implicit end time at submit  723ms
+ ✓ src/cover/cover.test.tsx (8 tests) 2924ms
+   ✓ worker plan and policy flows > compares only selected plans using actual returned terms  447ms
+   ✓ worker plan and policy flows > requests a server estimate, saves one draft, and retries activation on that draft  475ms
+   ✓ worker plan and policy flows > keeps saved terms on policy detail and confirms cancellation before changing it  325ms
+   ✓ admin plan catalogue > edits a particular revision only after review and preserves paise exactly  361ms
+   ✓ admin plan catalogue > shows a stale edit conflict without overwriting the newer version  492ms
+   ✓ admin plan catalogue > uses a returned template for creation and asks before archiving  561ms
+ ✓ src/App.test.tsx (12 tests) 1451ms
+   ✓ account and workspace > registers, collects only profile fields, and displays the saved profile  310ms
+ ✓ src/eligibility/Evaluations.test.tsx (5 tests) 1480ms
+   ✓ saved eligibility explanations > loads only the signed-in worker scope and opens ordered reasons with a link to the stored terms  615ms
+ ✓ src/ui.test.tsx (6 tests) 621ms
+ ✓ src/operator/AuditLog.test.tsx (3 tests) 424ms
+
+ Test Files  7 passed (7)
+      Tests  50 passed (50)
+   Start at  14:09:53
+   Duration  10.33s (transform 964ms, setup 2.05s, collect 6.29s, tests 10.29s, environment 5.44s, prepare 1.58s)
+
+
+> @zylocover/frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 1989 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.64 kB │ gzip:   0.38 kB
+dist/assets/index-B68U8KWv.css   33.06 kB │ gzip:   8.21 kB
+dist/assets/index-BnepfwzZ.js   590.98 kB │ gzip: 185.65 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 5.55s
+
+$ node /tmp/zylo-p0-audit-browser.mjs  # actual Chromium, API and DB; AI off
+MongoDB + API: 200 and readiness assertion passed
+Vite: 200 and readiness assertion passed
+Frontend proxy to API: 200 and readiness assertion passed
+Local simulated demo accounts: 4 inserted; 0 unchanged.
+Browser: real simulator receipt -> matching persisted event.verified audit entry, actor, source and structured details.
+Browser: 375px audit view without page overflow; absent action shows empty state; clear restores entries; zero uncaught page errors.

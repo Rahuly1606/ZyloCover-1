@@ -1,0 +1,212 @@
+
+$ cd backend && npm audit --omit=dev (before)
+# npm audit report
+
+mongodb  3.3.3 - 7.9.0-dev.20261119.sha.37e6a04c
+Severity: critical
+MongoDB Node.js driver SRV validation can redirect database traffic outside the expected domain - https://github.com/advisories/GHSA-qmhq-mh7j-xr7c
+MongoDB Node.js driver timeout can expose other users’ database replies - https://github.com/advisories/GHSA-77w5-j825-v4qm
+MongoDB Node.js Driver: OIDC ENVIRONMENT confusion bypasses ALLOWED_HOSTS and leaks human-callback bearer tokens - https://github.com/advisories/GHSA-c5cf-gf4q-92vj
+fix available via `npm audit fix --force`
+Will install mongoose@9.13.4, which is a breaking change
+node_modules/mongoose/node_modules/mongodb
+  mongoose  0.0.3 - 0.0.6 || 5.7.6 - 9.11.4
+  Depends on vulnerable versions of mongodb
+  node_modules/mongoose
+
+zod  <4.6.6
+Severity: high
+Zod can exhaust memory while validating oversized constrained collections - https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+fix available via `npm audit fix --force`
+Will install zod@4.6.7, which is a breaking change
+node_modules/zod
+
+3 vulnerabilities (1 high, 2 critical)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+exit=1
+
+$ cd frontend && npm audit --omit=dev (before)
+# npm audit report
+
+react-router  6.0.0 - 7.18.2
+Severity: high
+React Router: Open redirect via backslash in <Link> and useNavigate (CVE-2025-68470 bypass) - https://github.com/advisories/GHSA-wrjc-x8rr-h8h6
+React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration - https://github.com/advisories/GHSA-337j-9hxr-rhxg
+React Router: Open redirect via tab character in redirect() paths — bypass of the CVE-2026-53669 / CVE-2026-40181 normalization - https://github.com/advisories/GHSA-7m2v-44vx-v55w
+React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling - https://github.com/advisories/GHSA-x8j4-g9rr-8j87
+fix available via `npm audit fix --force`
+Will install react-router-dom@7.18.7, which is a breaking change
+node_modules/react-router
+  react-router-dom  6.0.0-alpha.0 - 7.17.0
+  Depends on vulnerable versions of react-router
+  node_modules/react-router-dom
+
+zod  <4.6.6
+Severity: high
+Zod can exhaust memory while validating oversized constrained collections - https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+fix available via `npm audit fix --force`
+Will install zod@4.6.7, which is a breaking change
+node_modules/zod
+
+3 vulnerabilities (1 moderate, 2 high)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+exit=1
+
+$ cd backend # remediation and checks
++ npm install 'mongoose@^9.13.4' 'zod@^4.6.7' --no-fund --no-audit
+
+added 7 packages, and changed 6 packages in 5s
++ npm run format:check
+
+> @zylocover/api@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
++ npm run lint
+
+> @zylocover/api@0.1.0 lint
+> eslint . --max-warnings 0
+
++ npm test
+
+> @zylocover/api@0.1.0 test
+> node --test --test-concurrency=1
+
+TAP version 13
+# Subtest: health produces a correlated, non-cacheable success envelope
+ok 1 - health produces a correlated, non-cacheable success envelope
+  ---
+  duration_ms: 56.53195
+  type: 'test'
+  ...
+# Subtest: actual disconnected Mongoose connection reports unavailable
+ok 2 - actual disconnected Mongoose connection reports unavailable
+  ---
+  duration_ms: 10.396721
+  type: 'test'
+  ...
+# Subtest: driver exceptions never leak their message
+ok 3 - driver exceptions never leak their message
+  ---
+  duration_ms: 8.839458
+  type: 'test'
+  ...
+# Subtest: readiness rejects a standalone or secondary even if ping succeeds
+ok 4 - readiness rejects a standalone or secondary even if ping succeeds
+  ---
+  duration_ms: 0.52693
+  type: 'test'
+  ...
+# Subtest: unlisted origin and cross-site write with no origin are blocked
+ok 5 - unlisted origin and cross-site write with no origin are blocked
+  ---
+  duration_ms: 12.329621
+  type: 'test'
+  ...
+# Subtest: unknown paths return a safe error envelope
+ok 6 - unknown paths return a safe error envelope
+  ---
+  duration_ms: 6.816299
+  type: 'test'
+  ...
+# Subtest: health rejects unsupported query fields; JSON parsing has a safe error
+ok 7 - health rejects unsupported query fields; JSON parsing has a safe error
+  ---
+  duration_ms: 20.66036
+  type: 'test'
+  ...
+# Subtest: missing secrets and wildcard origins fail startup validation
+ok 8 - missing secrets and wildcard origins fail startup validation
+  ---
+  duration_ms: 2.746539
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 623.800275
++ npm audit --omit=dev
+found 0 vulnerabilities
++ node --check src/server.js
++ npm ls mongoose zod --omit=dev
+@zylocover/api@0.1.0 /tmp/zylo-dev/backend
+├── mongoose@9.13.4
+└── zod@4.6.7
+
+
+$ cd frontend # remediation and checks
++ npm install 'react-router-dom@^7.18.7' 'zod@^4.6.7' '@hookform/resolvers@^5' --no-fund --no-audit
+
+added 9 packages, removed 1 package, and changed 6 packages in 41s
++ npm run format:check
+
+> @zylocover/frontend@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
++ npm run lint
+
+> @zylocover/frontend@0.1.0 lint
+> eslint . --max-warnings=0
+
++ npm test
+
+> @zylocover/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /tmp/zylo-dev/frontend
+
+ ✓ src/App.test.tsx (4 tests) 160ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:30:34
+   Duration  1.86s (transform 101ms, setup 229ms, collect 311ms, tests 160ms, environment 566ms, prepare 239ms)
+
++ npm run build
+
+> @zylocover/frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 1942 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.64 kB │ gzip:   0.38 kB
+dist/assets/index-BHU-xHt3.css    7.02 kB │ gzip:   2.17 kB
+dist/assets/index-CjYQITcv.js   385.65 kB │ gzip: 122.48 kB
+✓ built in 4.17s
++ npm audit --omit=dev
+found 0 vulnerabilities
++ npm ls @hookform/resolvers react-router-dom zod --omit=dev
+@zylocover/frontend@0.1.0 /tmp/zylo-dev/frontend
+├─┬ @hookform/resolvers@5.9.2
+│ └── zod@4.6.7 deduped
+├── react-router-dom@7.18.7
+└── zod@4.6.7
+

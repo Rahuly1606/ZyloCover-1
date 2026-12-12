@@ -1,0 +1,1 @@
+{"name":"@zylocover/browser-checks","version":"0.1.0","private":true,"type":"module","scripts":{"check:responsive":"node check-responsive.mjs","install:browser":"playwright install --only-shell chromium"},"engines":{"node":">=22.12.0"},"devDependencies":{"playwright":"1.66.0"}}
