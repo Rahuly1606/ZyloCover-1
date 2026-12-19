@@ -51,7 +51,7 @@ export async function apiPage<T>(
       timeout: 15000,
       withCredentials: true,
       headers: { Accept: 'application/json' },
-    });
+    }  );
     if (
       !res.data ||
       res.data.success !== true ||

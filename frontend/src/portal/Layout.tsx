@@ -1,4 +1,24 @@
-import { Menu, X } from 'lucide-react';
+import {
+  Menu,
+  X,
+  LayoutDashboard,
+  ShieldCheck,
+  Calculator,
+  Files,
+  ListChecks,
+  Wallet,
+  Receipt,
+  Bell,
+  CloudSun,
+  MapPin,
+  UserRound,
+  ScrollText,
+  Radio,
+  CloudLightning,
+  SlidersHorizontal,
+  LogOut,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
@@ -12,7 +32,25 @@ import {
 import { Button } from '../ui';
 import { adminFeatures, workerFeatures } from './routes';
 
+const icons: Record<string, LucideIcon> = {
+  plans: ShieldCheck,
+  'benefit-calculator': Calculator,
+  policies: Files,
+  explanations: ListChecks,
+  payouts: Wallet,
+  transactions: Receipt,
+  notifications: Bell,
+  conditions: MapPin,
+  forecast: CloudSun,
+  profile: UserRound,
+  audit: ScrollText,
+  simulator: CloudLightning,
+  events: Radio,
+  'weekly-pricing': SlidersHorizontal,
+};
+
 export default function PortalLayout({ role }: { role: User['role'] }) {
+  const toggle = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
   const me = useSession(),
     q = useQueryClient(),
@@ -66,9 +104,19 @@ export default function PortalLayout({ role }: { role: User['role'] }) {
     features = role === 'worker' ? workerFeatures : adminFeatures;
   return (
     <div className="zc-workspace">
-      <aside className="zc-rail" data-expanded={expanded}>
+      <aside
+        className="zc-rail"
+        data-expanded={expanded}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && expanded) {
+            setExpanded(false);
+            toggle.current?.focus();
+          }
+        }}
+      >
         <button
           type="button"
+          ref={toggle}
           className="zc-menu-toggle"
           aria-controls="portal-links"
           aria-expanded={expanded}
@@ -85,21 +133,40 @@ export default function PortalLayout({ role }: { role: User['role'] }) {
         </div>
         <nav
           id="portal-links"
-          onClick={() => setExpanded(false)}
+          onClick={(e) => {
+            if (
+              e.ctrlKey ||
+              e.metaKey ||
+              e.shiftKey ||
+              !(e.target instanceof Element)
+            )
+              return;
+            if (e.target.closest('a')) {
+              setExpanded(false);
+              requestAnimationFrame(() =>
+                document.getElementById('main-content')?.focus(),
+              );
+            }
+          }}
           aria-label={
             role === 'admin' ? 'Operator navigation' : 'Worker navigation'
           }
         >
           <NavLink end to={base}>
-            Overview
+            <LayoutDashboard size={18} aria-hidden /> Overview
           </NavLink>
           {features
             .filter((f) => f.nav !== false)
-            .map((f) => (
-              <NavLink key={f.path} to={`${base}/${f.path}`} end>
-                {f.label}
-              </NavLink>
-            ))}
+            .map((f) => {
+              const Icon = icons[f.path] ?? Files;
+              return (
+                <NavLink key={f.path} to={`${base}/${f.path}`}>
+                  {' '}
+                  <Icon size={18} aria-hidden />
+                  {f.label}
+                </NavLink>
+              );
+            })}
         </nav>
         <div className="zc-identity">
           <p>{user.displayName}</p>
@@ -109,6 +176,7 @@ export default function PortalLayout({ role }: { role: User['role'] }) {
             onClick={() => signout.mutate()}
             disabled={signout.isPending}
           >
+            <LogOut size={16} aria-hidden />{' '}
             {signout.isPending ? 'Signing out…' : 'Sign out'}
           </Button>
           {signout.isError && (
@@ -118,7 +186,12 @@ export default function PortalLayout({ role }: { role: User['role'] }) {
           )}
         </div>
       </aside>
-      <main className="zc-work-body" id="main-content" key={user.id}>
+      <main
+        tabIndex={-1}
+        className="zc-work-body"
+        id="main-content"
+        key={user.id}
+      >
         <Outlet context={user} />
         <footer className="zc-work-footer">
           <span>No real money is collected or paid.</span>

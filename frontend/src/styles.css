@@ -5,15 +5,15 @@
 :root {
   color-scheme: light;
   --zc-navy: #102b45;
-  --zc-teal: #08776d;
-  --zc-fog: #f0f6f7;
+  --zc-teal: #066b61;
+  --zc-fog: #f4f7fa;
   --zc-amber: #995209;
   --zc-ink: #132f41;
   --zc-muted: #456071;
   --zc-line: #c9d8dc;
   --zc-error: #a52a3b;
   --zc-white: #fff;
-  --zc-heading: Bahnschrift, 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --zc-heading: 'Segoe UI', system-ui, sans-serif;
   font-family: 'Segoe UI', 'Frutiger', system-ui, sans-serif;
   color: var(--zc-ink);
   background: var(--zc-fog);
@@ -383,11 +383,11 @@ body:has(.zc-dialog[open]) {
 }
 .zc-hero h1 {
   font-family: var(--zc-heading);
-  font-size: clamp(3.2rem, 6.3vw, 6rem);
+  font-size: clamp(3rem, 5.45vw, 4.65rem);
   font-weight: 680;
   line-height: 1.015;
   letter-spacing: -0.052em;
-  max-width: 11ch;
+  max-width: 16ch;
 }
 .zc-hero-copy > p:not(.zc-hero-fine) {
   max-width: 45ch;
@@ -696,7 +696,7 @@ body:has(.zc-dialog[open]) {
     gap: 1.4rem;
   }
   .zc-hero h1 {
-    font-size: clamp(2.75rem, 6.1vw, 4rem);
+    font-size: clamp(2.25rem, 5.35vw, 3rem);
   }
   .zc-section-intro {
     display: block;
@@ -720,7 +720,7 @@ body:has(.zc-dialog[open]) {
   }
   .zc-hero h1 {
     font-size: clamp(2.7rem, 10.8vw, 4rem);
-    max-width: 13ch;
+    max-width: 16ch;
   }
   .zc-hero-copy > p:not(.zc-hero-fine) {
     margin: 0.8rem 0 1.1rem;
@@ -766,5 +766,122 @@ body:has(.zc-dialog[open]) {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html {
+  scroll-padding-top: 5rem;
+}
+.zc-global {
+  background: #102b45;
+  box-shadow: 0 3px 14px #102b4512;
+}
+.zc-sim::before {
+  background: #93e4ca;
+}
+.zc-head-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.zc-head-link:hover {
+  text-decoration: underline;
+}
+.zc-hero h1 em {
+  font-style: normal;
+  color: var(--zc-teal);
+}
+.zc-hero .zc-button {
+  min-height: 50px;
+  box-shadow: 0 5px 12px #075e5424;
+}
+.zc-hero .zc-actions {
+  gap: 0.5rem 1.5rem;
+}
+.zc-hero-copy,
+.zc-panel-body,
+.zc-state {
+  overflow-wrap: anywhere;
+}
+.zc-card,
+.zc-stat,
+.zc-chart,
+.zc-profile-form {
+  box-shadow:
+    0 3px 10px #102b4506,
+    0 1px 2px #102b4505;
+}
+.zc-state {
+  border: 1px dashed #afc7cf;
+  background: #f5f9fb;
+}
+.zc-state.zc-state--error,
+.zc-form [role='alert'].zc-issue:is(p) {
+  border: 1px solid #efbdc4;
+  border-left: 4px solid var(--zc-error);
+  background: #fff4f5;
+  padding: 1rem;
+  border-radius: 0.65rem;
+}
+.zc-area-results button:focus-visible {
+  outline-offset: -3px;
+}
+.zc-area-input:focus-within {
+  border-color: var(--zc-teal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zc-button,
+  .zc-rail nav a,
+  .zc-shift-overview a,
+  .zc-desk-links a,
+  .zc-finder-top button,
+  .zc-form input,
+  .zc-form select {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      box-shadow 0.16s,
+      border-color 0.16s,
+      transform 0.16s;
+  }
+  .zc-auth-box,
+  .zc-area-search,
+  .zc-shift-overview,
+  .zc-message,
+  .zc-desk-links {
+    animation: zc-arrive 0.24s ease-out;
+  }
+  .zc-route-line {
+    stroke-dasharray: 1;
+    animation: zc-trace 1s ease-out;
+  }
+  .zc-skeleton i {
+    animation: zc-breathe 1.1s ease-in-out infinite alternate;
+  }
+  @media (hover: hover) {
+    .zc-button:not(:disabled):hover,
+    .zc-desk-links a:hover,
+    .zc-shift-overview a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px #102b451a;
+    }
+  }
+}
+@keyframes zc-arrive {
+  from {
+    transform: translateY(5px);
+  }
+}
+@keyframes zc-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes zc-breathe {
+  to {
+    opacity: 0.5;
   }
 }

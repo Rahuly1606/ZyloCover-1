@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Eye, EyeOff, KeyRound, UserPlus } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,6 +41,7 @@ const registration = basic.superRefine((v, ctx) => {
 });
 type Fields = z.infer<typeof basic>;
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
+  const [visible, setVisible] = useState(false);
   const isNew = mode === 'register';
   const navigate = useNavigate();
   const q = useQueryClient();
@@ -67,6 +70,9 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     <main className="zc-account zc-account-entry" id="main-content">
       <section className="zc-auth-box" aria-labelledby="auth-title">
         <div className="zc-auth-heading">
+          <span aria-hidden className="zc-auth-icon">
+            {isNew ? <UserPlus /> : <KeyRound />}
+          </span>
           <h1 id="auth-title">
             {isNew ? 'Create a worker account' : 'Sign in'}
           </h1>
@@ -99,7 +105,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 {...register('displayName')}
               />
               {errors.displayName && (
-                <span id="name-error" className="zc-issue">
+                <span role="alert" id="name-error" className="zc-issue">
                   {errors.displayName.message}
                 </span>
               )}
@@ -119,29 +125,43 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               {...register('email')}
             />
             {errors.email && (
-              <span id="email-error" className="zc-issue">
+              <span role="alert" id="email-error" className="zc-issue">
                 {errors.email.message}
               </span>
             )}
           </div>
           <div>
             <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete={isNew ? 'new-password' : 'current-password'}
-              aria-invalid={!!errors.password}
-              aria-describedby={
-                errors.password
-                  ? 'password-error'
-                  : isNew
-                    ? 'password-help'
-                    : undefined
-              }
-              {...register('password')}
-            />
+            <div className="zc-secret">
+              <input
+                id="password"
+                type={visible ? 'text' : 'password'}
+                autoComplete={isNew ? 'new-password' : 'current-password'}
+                aria-invalid={!!errors.password}
+                aria-describedby={
+                  errors.password
+                    ? 'password-error'
+                    : isNew
+                      ? 'password-help'
+                      : undefined
+                }
+                {...register('password')}
+              />
+              <button
+                type="button"
+                aria-controls="password"
+                aria-label={visible ? 'Hide password' : 'Show password'}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? (
+                  <EyeOff size={20} aria-hidden />
+                ) : (
+                  <Eye size={20} aria-hidden />
+                )}
+              </button>
+            </div>
             {errors.password ? (
-              <span id="password-error" className="zc-issue">
+              <span role="alert" id="password-error" className="zc-issue">
                 {errors.password.message}
               </span>
             ) : (

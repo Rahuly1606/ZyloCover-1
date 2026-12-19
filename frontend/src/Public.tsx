@@ -1,14 +1,24 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AreaSearch } from './account/CitySelect';
 import { MapPin, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, CloudRain, Sun, Wind } from 'lucide-react';
 
 function LocationFinder() {
+  const finder = useRef<HTMLButtonElement>(null);
   const [selected, setSelected] = useState('');
   const [open, setOpen] = useState(false);
   return (
-    <section className="zc-container zc-finder" aria-label="Work locations">
+    <section
+      className="zc-container zc-finder"
+      aria-label="Work locations"
+      onKeyDown={(e) => {
+        if (open && e.key === 'Escape') {
+          setOpen(false);
+          finder.current?.focus();
+        }
+      }}
+    >
       <div className="zc-finder-top">
         <span className="zc-pin">
           <MapPin size={24} />
@@ -23,6 +33,7 @@ function LocationFinder() {
         </div>
         <button
           type="button"
+          ref={finder}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
@@ -38,6 +49,7 @@ function LocationFinder() {
         <AreaSearch
           onPick={(area) => {
             setSelected(area);
+            finder.current?.focus();
             setOpen(false);
           }}
         />
@@ -121,6 +133,8 @@ function ShiftMap() {
           <path
             d="M91 208 L145 195 L149 160 L177 143 L211 145 L242 120 L277 122 L295 102"
             fill="none"
+            className="zc-route-line"
+            pathLength="1"
             stroke="#08776d"
             strokeWidth="7"
             strokeLinecap="round"
@@ -236,14 +250,16 @@ export default function Public() {
             <span className="zc-kicker">
               <MapPin size={16} /> For gig workers across India
             </span>
-            <h1 id="zc-hero-title">When weather cuts a shift short.</h1>
+            <h1 id="zc-hero-title">
+              When weather cuts a <em>shift short.</em>
+            </h1>
             <p>
               Explore how a rainstorm, heatwave or smog episode can trigger a
               simulated income payout for a delivery partner in India.
             </p>
             <div className="zc-actions">
               <Link className="zc-button zc-button--primary" to="/register">
-                Create a worker account
+                Create a worker account <ArrowUpRight size={18} aria-hidden />
               </Link>
               <Link className="zc-link" to="/login">
                 Sign in

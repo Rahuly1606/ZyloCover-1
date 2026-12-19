@@ -90,6 +90,30 @@ describe('connection status', () => {
   });
 });
 describe('account and workspace', () => {
+  it('preserves the password when toggling visibility', () => {
+    mount('/login');
+    const input = screen.getByLabelText('Password');
+    fireEvent.change(input, { target: { value: 'demo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(input).toHaveAttribute('type', 'password');
+    expect(input).toHaveValue('demo');
+  });
+  it('returns focus on Escape from the portal menu', async () => {
+    endpoint(() => worker);
+    mount('/worker');
+    const menu = await screen.findByRole('button', {
+      name: /Worker portal Menu/,
+    });
+    fireEvent.click(menu);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(screen.getByRole('link', { name: 'Overview' }), {
+      key: 'Escape',
+    });
+    expect(menu).toHaveFocus();
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+  });
   it('does not show a private page to an unsigned visitor', async () => {
     endpoint(() => {
       throw rejected(401, 'Sign in to continue.');

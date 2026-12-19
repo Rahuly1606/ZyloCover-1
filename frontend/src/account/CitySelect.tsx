@@ -56,6 +56,7 @@ export function AreaSearch({ onPick }: { onPick: (name: string) => void }) {
       <div className="zc-area-input">
         <Search size={18} aria-hidden />
         <input
+          autoFocus
           aria-label="Search Indian cities and towns"
           autoComplete="off"
           type="search"
