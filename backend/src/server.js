@@ -1,3 +1,5 @@
+import { withLease } from './jobs/lease.js';
+import { renewDueWeeks } from './services/pricingCatalogue.js';
 import { createApp } from './app.js';
 import { readConfig } from './config/env.js';
 import { MongoTargetError } from './config/mongoTarget.js';
@@ -11,8 +13,8 @@ async function start() {
   const config = readConfig();
   const weather = readWeatherConfig();
   let stopping = false;
-  let retry;
-  const stopRecovery = startSettlementRecovery();
+  let retry, renewalTimer;
+  let stopRecovery = () => {};
   const server = createApp(config).listen(config.port, config.bindHost, () =>
     log('http.listening', { port: config.port }),
   );
@@ -22,7 +24,14 @@ async function start() {
       await connectDatabase(config.mongoTarget);
       if (stopping) return;
       log('database.connected');
-      // Start only after driver primary check and every index are ready.
+      // Start jobs only after indexes are ready and DB is confirmed writable.
+      stopRecovery = startSettlementRecovery();
+      const renew = () =>
+        withLease('weekly-renewal', () => renewDueWeeks()).catch(() =>
+          log('weekly.renewal_failed'),
+        );
+      renewalTimer = setInterval(renew, 30000);
+      void renew();
       try {
         startWeatherIngestion(weather);
       } catch {
@@ -40,6 +49,7 @@ async function start() {
     if (stopping) return;
     stopping = true;
     clearTimeout(retry);
+    clearInterval(renewalTimer);
     stopRecovery();
     const weatherDrain = stopWeatherIngestion().catch(() => {});
     const timeout = setTimeout(() => process.exit(1), 8000);

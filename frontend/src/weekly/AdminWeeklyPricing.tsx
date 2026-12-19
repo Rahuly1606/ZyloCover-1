@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cities } from '../account/session';
+import { z } from 'zod';
 import { errorText } from '../api';
 import { ist } from '../cover/domain';
 import { Pager } from '../cover/parts';
@@ -50,14 +51,15 @@ function calibrationDays(validDays: Watch['calibration'][number]['validDays']) {
 }
 
 function RiskWatch() {
+  const [areaPage, setAreaPage] = useState(1);
   const [filterCity, setFilterCity] = useState('');
   const [page, setPage] = useState(1);
   const watch = useQuery({
-    queryKey: [...weeklyKey, 'watch', page],
+    queryKey: [...weeklyKey, 'watch', page, areaPage],
     queryFn: ({ signal }) =>
       weeklyPage(watchSchema, '/admin/pricing/watch', {
         signal,
-        params: { page, limit },
+        params: { page, limit, areaPage },
       }),
   });
   if (watch.isPending) return <Skeleton label="Loading loss-ratio watch" />;
@@ -81,8 +83,8 @@ function RiskWatch() {
           <h2 id="loss-ratio-watch">Loss-ratio watch</h2>
           <p className="zc-week-note">
             The estimated weekly loss divided by the simulated premium. Watch
-            flags identify technical prices above the plan maximum; they do not
-            change any price.
+            flags identify final prices below the technical premium or
+            historical payouts above premiums; they do not change any price.
           </p>
         </div>
         <div className="zc-form zc-week-filter">
@@ -92,13 +94,45 @@ function RiskWatch() {
               onChange={(e) => setFilterCity(e.target.value)}
             >
               <option value="">All cities</option>
-              {cities.map((c) => (
+              {[
+                ...new Set([
+                  ...(areaPage === 1 ? cities : []),
+                  ...calibration.map((row) => row.city),
+                ]),
+              ].map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           </Field>
         </div>
       </div>
+      {(watch.data.data.areaPages ?? 1) > 1 && (
+        <div className="zc-actions">
+          <Button
+            variant="quiet"
+            disabled={areaPage === 1}
+            onClick={() => {
+              setFilterCity('');
+              setAreaPage(areaPage - 1);
+            }}
+          >
+            Previous locations
+          </Button>
+          <span>
+            Location group {areaPage} of {watch.data.data.areaPages}
+          </span>
+          <Button
+            variant="quiet"
+            disabled={areaPage >= (watch.data.data.areaPages ?? 1)}
+            onClick={() => {
+              setFilterCity('');
+              setAreaPage(areaPage + 1);
+            }}
+          >
+            Next locations
+          </Button>
+        </div>
+      )}
       {visibleRows.length ? (
         <>
           <p className="zc-week-watch-summary" role="status">
@@ -126,7 +160,12 @@ function RiskWatch() {
                     <td>{r.city}</td>
                     <td>{asInr(r.weeklyPremiumPaise)}</td>
                     <td>{asInr(r.expectedWeeklyLossPaise)}</td>
-                    <td>{percent(r.expectedLossRatio)}</td>
+                    <td>
+                      {percent(r.expectedLossRatio)}
+                      {r.replayLossRatio != null && (
+                        <small> / Replay {percent(r.replayLossRatio)}</small>
+                      )}
+                    </td>
                     <td>
                       {r.underpriced ? (
                         <Badge tone="warning">Underpriced</Badge>
@@ -506,6 +545,21 @@ const sections = [
   'Pricing preview',
 ] as const;
 export default function AdminWeeklyPricing() {
+  const exposure = useQuery({
+    queryKey: [...weeklyKey, 'exposure'],
+    queryFn: () =>
+      weeklyApi(
+        z.array(
+          z.object({
+            _id: z.string(),
+            workers: z.int().positive(),
+            maxEventPaise: z.int().nonnegative(),
+            reservedPaise: z.int().nonnegative(),
+          }),
+        ),
+        '/admin/pricing/exposure',
+      ),
+  });
   const [section, setSection] = useState<(typeof sections)[number]>(
     sections[0],
   );
@@ -515,6 +569,26 @@ export default function AdminWeeklyPricing() {
         title="Weekly pricing"
         description="Review the cost assumptions, examine the loss-ratio watch and revise the proposed weekly terms without changing active coverage."
       />
+      <Card>
+        <h2>City exposure</h2>
+        <p>
+          Upper bound for one simultaneous event across active policies, before
+          trigger and daily checks. Review concentration before expanding
+          coverage.
+        </p>
+        {exposure.isError ? (
+          <p>Exposure unavailable.</p>
+        ) : exposure.data?.length === 0 ? (
+          <p>No active policies.</p>
+        ) : (
+          exposure.data?.map((row) => (
+            <p key={row._id}>
+              {row._id}: {row.workers} workers / {asInr(row.maxEventPaise)}{' '}
+              maximum / {asInr(row.reservedPaise)} reserved
+            </p>
+          ))
+        )}
+      </Card>
       <nav className="zc-week-nav" aria-label="Weekly pricing sections">
         {sections.map((label) => (
           <Button

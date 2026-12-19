@@ -1,7 +1,7 @@
+import { isWorkArea } from '../domain/cities.js';
 import mongoose from 'mongoose';
 import { OUTCOMES } from '../domain/eligibility.js';
 import { TYPES } from '../domain/planTerms.js';
-import { CITIES } from './User.js';
 import { SOURCES } from '../validation/events.js';
 const { Schema } = mongoose;
 const f = (type, extra = {}) => ({ type, required: true, immutable: true, ...extra });
@@ -26,7 +26,7 @@ const schema = new Schema(
     ruleVersion: f(String),
     source: f(String, { enum: SOURCES }),
     eventType: f(String, { enum: TYPES }),
-    city: f(String, { enum: CITIES }),
+    city: f(String, { validate: isWorkArea }),
     windowEnd: f(Date),
     outcome: f(String, { enum: OUTCOMES }),
     ruleResults: f([rule], { validate: (xs) => xs.length === 7 }),

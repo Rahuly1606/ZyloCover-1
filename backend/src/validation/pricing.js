@@ -1,5 +1,5 @@
+import { workArea } from '../domain/cities.js';
 import { z } from 'zod';
-import { CITIES } from '../domain/cities.js';
 import { objectId } from './accounts.js';
 
 export const PLAN_CODES = z.string().regex(/^[a-z][a-z0-9_-]{0,31}$/);
@@ -84,7 +84,7 @@ export const planWrite = previewPlanFields.superRefine((plan, ctx) => {
 export const planEdit = planWrite.safeExtend({ version: z.int().min(1).max(1_000_000_000) });
 export const quoteInput = z.strictObject({
   planId: objectId,
-  city: z.enum(CITIES),
+  city: workArea,
   occupation: z.enum(Object.keys(OCCUPATION_NAMES)),
   termWeeks: z.union(TERM_WEEKS.map((weeks) => z.literal(weeks))),
   claimFreeWeeks: z.int().min(0).max(520).optional(),

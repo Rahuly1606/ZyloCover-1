@@ -10,7 +10,7 @@ export const occupationText = {
   other: 'Other location-based work',
 } as const;
 export const profileSchema = z.strictObject({
-  city: z.enum(cities, { error: 'Choose your working city.' }),
+  city: z.string().trim().min(1, 'Choose your working city.').max(160),
   occupation: z.enum(occupations, { error: 'Choose an occupation.' }),
   platform: z
     .string()

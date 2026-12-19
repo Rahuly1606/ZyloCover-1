@@ -1,3 +1,4 @@
+import { CloudSun, ArrowUpRight, MapPin } from 'lucide-react';
 import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import { occupationText, type User } from '../account/session';
 import { Card } from '../ui';
@@ -38,10 +39,28 @@ export default function Home() {
           Work profile saved.
         </p>
       )}
+      {user.profile && (
+        <section className="zc-shift-overview">
+          <div>
+            <span>
+              <MapPin size={16} /> Work area
+            </span>
+            <h2>Your shift in {user.profile.city}</h2>
+          </div>
+          <div>
+            <Link to="/worker/forecast">
+              <CloudSun size={19} /> 72-hour outlook
+            </Link>
+            <Link to="/worker/benefit-calculator">
+              Weekly cover <ArrowUpRight size={17} />
+            </Link>
+          </div>
+        </section>
+      )}
       <LatestPayout />
       <p className="zc-subnote">
-        AI unavailable: this build has no trained advisory model. Your
-        eligibility and simulated payout use the rules in your policy.
+        Seasonal risk estimates are available in the benefit calculator where
+        enough history exists. Policy rules determine simulated payouts.
       </p>
       <Card>
         <h2>Your work profile</h2>

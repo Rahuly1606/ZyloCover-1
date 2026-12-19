@@ -9,7 +9,7 @@ export default function WorkerBenefitCalculator() {
     <section className="zc-panel-body zc-week-page">
       <PreviewHeading
         title="Benefit calculator"
-        description="Compare proposed weekly plans for your city. See the simulated weekly price, what would be covered and how limits would apply. This calculator does not buy or change coverage."
+        description="Compare proposed weekly plans for your city. See the simulated weekly price, what would be covered and how limits would apply. Eligible one-week quotes can be activated separately."
       />
       <WeeklyPreview city={user.profile?.city} />
     </section>

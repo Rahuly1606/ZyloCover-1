@@ -16,6 +16,13 @@ export interface Trigger {
   extreme: number;
 }
 export interface Terms {
+  weekly?: {
+    weeklyLimitPaise: number;
+    perils: Record<
+      string,
+      { id: string; threshold: number; multiplierBps: number }[]
+    >;
+  };
   basePremiumPaise: number;
   dailyBenefitPaise: number;
   perEventLimitPaise: number;
@@ -45,6 +52,7 @@ export interface Premium {
   premiumPaise: number;
 }
 export interface Policy {
+  renewWeekly?: boolean;
   id: string;
   planId: string;
   ownerId: string;

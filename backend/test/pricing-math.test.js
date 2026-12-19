@@ -82,8 +82,12 @@ test('fixture 7: 24 hours from activation does not meet Standard 48-hour waiting
   const denied = benefit(standard, 'rain', 210, { policyStartMs: ts - 24 * HOUR_MS });
   assert.equal(denied.eligibility, 'INELIGIBLE');
   assert.equal(denied.code, 'WAITING_PERIOD');
+  assert.equal(
+    benefit(standard, 'rain', 210, { policyStartMs: ts - 72 * HOUR_MS + 1 }).code,
+    'WAITING_PERIOD',
+  );
   equalPayout(
-    benefit(standard, 'rain', 210, { policyStartMs: ts - 48 * HOUR_MS }),
+    benefit(standard, 'rain', 210, { policyStartMs: ts - 72 * HOUR_MS }),
     'T3',
     10_000,
     40_000,
@@ -162,6 +166,7 @@ test('fixture 11: price clamps, cap on claim-free discount, prepayment, rounding
   assert.equal(stacked.prepayDiscountBps, 1000);
   assert.equal(stacked.noClaimDiscountBps, 1500);
   assert.equal(stacked.finalWeeklyPaise, 6800);
+  assert.equal(stacked.underpriced, true);
   assert.equal(
     quote({ plan: { ...standard, minWeeklyPaise: 4450 }, city: 'Bengaluru' }).finalWeeklyPaise,
     4500,

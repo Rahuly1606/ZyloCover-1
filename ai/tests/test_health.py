@@ -57,3 +57,26 @@ def test_private_dependency_accepts_only_configured_key(monkeypatch):
     assert invalid.status_code == 401
     assert "different-value" not in invalid.text
     assert get(application, "/private", {"X-Internal-Key": key}).json() == {"allowed": True}
+
+
+def test_advisory(monkeypatch):
+    from datetime import date, timedelta
+    key = secrets.token_urlsafe(32)
+    monkeypatch.setenv("AI_INTERNAL_KEY", key)
+    application = create_app()
+
+    async def run():
+        async with application.router.lifespan_context(application):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=application),
+                                         base_url="http://test") as client:
+                payload = {"month": 6, "days": []}
+                assert (await client.post("/advisory", json=payload)).status_code == 401
+                client.headers["X-Internal-Key"] = key
+                assert (await client.post("/advisory", json=payload)).json()["state"] == "insufficient"
+                for i in range(1095):
+                    day = date(2020, 1, 1) + timedelta(days=i)
+                    payload["days"].append({"day": str(day), "trigger": day.month == 6})
+                result = (await client.post("/advisory", json=payload)).json()
+                assert result["probability"] > 0.7
+                assert result["brier"] < result["baseline"]
+    asyncio.run(run())

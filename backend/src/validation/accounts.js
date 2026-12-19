@@ -1,5 +1,6 @@
+import { workArea } from '../domain/cities.js';
 import { z } from 'zod';
-import { CITIES, OCCUPATIONS } from '../models/User.js';
+import { OCCUPATIONS } from '../models/User.js';
 export const empty = z.strictObject({});
 export const objectId = z.string().regex(/^[a-f\d]{24}$/i);
 const email = z.string().trim().max(254).toLowerCase().pipe(z.email());
@@ -18,7 +19,7 @@ export const loginInput = z.strictObject({ email, password });
 export const profileInput = z.strictObject({
   occupation: z.enum(OCCUPATIONS),
   platform: z.string().trim().min(1).max(80),
-  city: z.enum(CITIES),
+  city: workArea,
 });
 export const workerStatusInput = z.strictObject({ disabled: z.boolean() });
 export const pagination = {
@@ -28,7 +29,7 @@ export const pagination = {
 export const workerQuery = z.strictObject({
   ...pagination,
   sort: z.enum(['newest', 'oldest', 'name', 'email']).default('newest'),
-  city: z.enum(CITIES).optional(),
+  city: workArea.optional(),
   disabled: z
     .enum(['true', 'false'])
     .transform((s) => s === 'true')

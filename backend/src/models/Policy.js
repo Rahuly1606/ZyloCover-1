@@ -1,14 +1,19 @@
+import { isWorkArea } from '../domain/cities.js';
 import mongoose from 'mongoose';
-import { STATUSES } from '../domain/planTerms.js';
-import { CITIES, OCCUPATIONS } from './User.js';
-import { validatedTerms } from './Plan.js';
+import { STATUSES, termsInput } from '../domain/planTerms.js';
+import { OCCUPATIONS } from './User.js';
+import { weeklyTerms } from '../domain/weekly.js';
 const { Schema } = mongoose;
 const sub = { _id: false, strict: 'throw', minimize: false };
 const snapshot = new Schema(
   {
     name: { type: String, required: true },
     version: { type: Number, required: true, min: 1 },
-    terms: validatedTerms,
+    terms: {
+      type: Schema.Types.Mixed,
+      required: true,
+      validate: (v) => (v?.weekly ? weeklyTerms : termsInput).safeParse(v).success,
+    },
   },
   sub,
 );
@@ -32,8 +37,9 @@ const schema = new Schema(
     ownerId: { type: Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
     planId: { type: Schema.Types.ObjectId, ref: 'Plan', required: true, immutable: true },
     status: { type: String, enum: STATUSES, required: true, default: 'DRAFT' },
-    coverageCity: { type: String, enum: CITIES, required: true, immutable: true },
+    coverageCity: { type: String, validate: isWorkArea, required: true, immutable: true },
     occupation: { type: String, enum: OCCUPATIONS, required: true, immutable: true },
+    renewWeekly: Boolean,
     startsAt: { type: Date, default: null },
     endsAt: { type: Date, default: null },
     cancelledAt: { type: Date, default: null },
@@ -73,6 +79,7 @@ export function policyDTO(p) {
     status: p.status,
     coverageCity: p.coverageCity,
     occupation: p.occupation,
+    renewWeekly: p.renewWeekly,
     startsAt: p.startsAt,
     endsAt: p.endsAt,
     cancelledAt: p.cancelledAt,

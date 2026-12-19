@@ -117,6 +117,13 @@ function PolicyRecord({ id }: { id: string }) {
     queryFn: ({ signal }) => api<Policy>(`/policies/${id}`, { signal }),
     retry: false,
   });
+  const stopRenew = useMutation({
+    mutationFn: () =>
+      api<Policy>('/pricing/stop-renewal', { method: 'POST', data: { id } }),
+    onSuccess: (policy) => {
+      qc.setQueryData(['policy', u.id, id], policy);
+    },
+  });
   const act = useMutation({
     mutationFn: (action: 'activate' | 'cancel') =>
       api<Policy>(`/policies/${id}/${action}`, { method: 'POST', data: {} }),
@@ -213,11 +220,62 @@ function PolicyRecord({ id }: { id: string }) {
                 </div>
               )}
             </Card>
-            <PremiumBreakdown
-              quote={p.premium}
-              title="Saved simulated premium"
-            />
-            <TermsSheet terms={p.snapshot.terms} />
+            {p.snapshot.terms.weekly ? (
+              <Card>
+                <h2>Weekly terms</h2>
+                <p>
+                  Simulated debit {inr(p.premium.premiumPaise)} / Initial wait{' '}
+                  {p.snapshot.terms.waitingHours} hours /{' '}
+                  {p.renewWeekly && p.status === 'ACTIVE'
+                    ? 'Automatic renewal'
+                    : 'No automatic renewal'}
+                </p>
+                <p>
+                  {p.renewWeekly && p.status === 'ACTIVE' && (
+                    <Button
+                      disabled={stopRenew.isPending}
+                      onClick={() => stopRenew.mutate()}
+                    >
+                      Stop weekly renewal
+                    </Button>
+                  )}
+                  {stopRenew.isError && (
+                    <span role="alert">{errorText(stopRenew.error)}</span>
+                  )}
+                </p>
+                <p>
+                  Shared daily limit {inr(p.snapshot.terms.dailyBenefitPaise)} /
+                  Weekly limit {inr(p.snapshot.terms.weekly.weeklyLimitPaise)} /
+                  Rolling annual limit {inr(p.snapshot.terms.annualLimitPaise)}
+                </p>
+                {Object.entries(p.snapshot.terms.weekly.perils).map(
+                  ([type, bands]) => (
+                    <p key={type}>
+                      {type}:{' '}
+                      {bands
+                        .map(
+                          (b) =>
+                            b.id +
+                            ' from ' +
+                            b.threshold +
+                            ' at ' +
+                            b.multiplierBps / 100 +
+                            '%',
+                        )
+                        .join(', ')}
+                    </p>
+                  ),
+                )}
+              </Card>
+            ) : (
+              <>
+                <PremiumBreakdown
+                  quote={p.premium}
+                  title="Saved simulated premium"
+                />
+                <TermsSheet terms={p.snapshot.terms} />
+              </>
+            )}
             <Modal
               open={!!confirm}
               title={

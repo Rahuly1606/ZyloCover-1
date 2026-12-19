@@ -1,4 +1,4 @@
-import { CITIES } from '../domain/cities.js';
+import { CITIES, isWorkArea } from '../domain/cities.js';
 import { PricingHistory } from '../models/PricingHistory.js';
 import { calculatePreviewBenefit, calculateWeeklyQuote, lookupTier } from './pricingService.js';
 import { modelAqi } from '../weather/cpcbAqi.js';
@@ -39,9 +39,9 @@ const complete = (row, type) =>
     : Number.isFinite(row[type]);
 const countDays = (rows, type) => rows.reduce((n, row) => n + Number(complete(row, type)), 0);
 
-async function collectRange(client, endpoint, query, signal, notify) {
+async function collectRange(client, endpoint, query, signal, notify, locations) {
   try {
-    const rows = await client[endpoint](query, { signal });
+    const rows = await client[endpoint](query, { signal, locations });
     if (!(rows instanceof Map)) throw new ProviderError('INVALID_RESPONSE');
     return rows;
   } catch (error) {
@@ -63,6 +63,7 @@ export async function collectPricingHistory({
   nowMs = Date.now(),
   signal,
   notify = () => {},
+  locations = CITIES,
   chunkDays = HALF_YEAR_CHUNK,
 }) {
   const { years, archiveLagDays } = settings.calibration;
@@ -81,7 +82,7 @@ export async function collectPricingHistory({
   const to = istDay(end),
     from = shiftMonth(to, -12 * years),
     start = istDayStart(from);
-  const collected = CITIES.map((city) => ({
+  const collected = locations.map((city) => ({
     city,
     from,
     to,
@@ -95,7 +96,7 @@ export async function collectPricingHistory({
     const hi = Math.min(lo + chunkDays * DAY_MS, end);
     // The first requested UTC date is the day before the first IST civil date.
     const query = { start_date: utcDay(lo), end_date: utcDay(hi) };
-    const archive = await collectRange(client, 'archive', query, signal, notify);
+    const archive = await collectRange(client, 'archive', query, signal, notify, locations);
     const air =
       query.end_date >= CAMS_FIRST_MONTH
         ? await collectRange(
@@ -107,6 +108,7 @@ export async function collectPricingHistory({
             },
             signal,
             notify,
+            locations,
           )
         : new Map();
     for (const entry of collected) {
@@ -148,7 +150,7 @@ export async function collectPricingHistory({
 }
 
 export async function loadPricingHistory(city) {
-  if (!CITIES.includes(city)) throw new TypeError('Unsupported archive city.');
+  if (!isWorkArea(city)) throw new TypeError('Unsupported archive city.');
   return PricingHistory.findOne({ city }).lean();
 }
 
@@ -208,7 +210,14 @@ export function risksForPlan(plan, city, settings, history) {
         history.years < minimumYears ||
         coverage < minCoverage
       ) {
-        const assumption = settings.fallback[city][type];
+        // For an uncalibrated location show a clearly provisional stress estimate.
+        const assumption = settings.fallback[city]?.[type] ?? {
+          triggerDaysPerYear: Math.max(
+            ...Object.values(settings.fallback).map((x) => x[type].triggerDaysPerYear),
+          ),
+          avgTierMultiplierBps: Math.max(...plan.perils[type].map((b) => b.multiplierBps)),
+          monthlyShares: Array(12).fill(1 / 12),
+        };
         return [
           type,
           {
@@ -272,7 +281,7 @@ function forDay(row) {
   return heat;
 }
 
-function previousYearInstant(ms) {
+export function previousYearInstant(ms) {
   const day = istDay(ms);
   const timeOfDay = ms - istDayStart(day);
   return istDayStart(shiftMonth(day, -BACKTEST_MONTHS)) + timeOfDay;
@@ -354,6 +363,7 @@ export function buildPricingBacktest({
       const day = istDay(dayStart),
         row = byDay.get(day);
       const paidToday = new Set();
+      let paidTodayPaise = 0;
       const bucket = monthly(day);
       if (!row || types.some((type) => !complete(row, type))) completeWeek = false;
       for (const { type, value, when } of forDay(row)) {
@@ -368,7 +378,13 @@ export function buildPricingBacktest({
         const result = calculatePreviewBenefit({
           plan,
           settings,
-          event: { type, value, timestamp: new Date(when).toISOString() },
+          paidTodayPaise,
+          event: {
+            type,
+            value,
+            durationHours: type === 'heat' ? HEAT_HOURS : 24,
+            timestamp: new Date(when).toISOString(),
+          },
           policyStartMs,
           paidThisWeekPaise,
           paidRollingYearPaise,
@@ -378,6 +394,7 @@ export function buildPricingBacktest({
         const amountPaise = result.amountPaise;
         if (!(amountPaise > 0)) continue;
         paidToday.add(type);
+        paidTodayPaise += amountPaise;
         ledger.push({ when: attributedTime, amountPaise });
         paidThisWeekPaise += amountPaise;
         paidRollingYearPaise += amountPaise;

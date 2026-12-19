@@ -221,3 +221,29 @@ test('readiness requires a writable session/transaction-capable replica set or m
   }
   assert.equal(await probe({ ...hello, setName: 'rs' }, { ok: 0 }), false);
 });
+
+test('production rejects demo configuration, insecure origins and reused service secrets', () => {
+  const base = {
+    NODE_ENV: 'production',
+    MONGO_URI: 'mongodb+srv://probe.invalid/',
+    MONGO_DB_NAME: 'demo',
+    MONGO_MODE: 'hosted',
+    JWT_SECRET: 'a'.repeat(32),
+    AI_INTERNAL_KEY: 'b'.repeat(32),
+    CORS_ORIGINS: 'https://demo.invalid',
+    AI_URL: 'https://private.invalid',
+  };
+  assert.equal(readConfig(base).nodeEnv, 'production');
+  for (const [key, value] of Object.entries({
+    AI_URL: 'http://remote.invalid',
+    CORS_ORIGINS: 'http://demo.invalid',
+    ENABLE_DEMO_SEED: 'true',
+    AI_INTERNAL_KEY: base.JWT_SECRET,
+  })) {
+    assert.throws(() => readConfig({ ...base, [key]: value }), new RegExp(key));
+  }
+  assert.throws(
+    () => readConfig({ ...base, MONGO_MODE: 'local', MONGO_URI: 'mongodb://127.0.0.1/demo' }),
+    /MONGO_URI/,
+  );
+});

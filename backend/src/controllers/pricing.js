@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { ok } from '../utils/api.js';
 import { empty, objectId } from '../validation/accounts.js';
 import { catalogList, planEdit, planWrite, quoteInput } from '../validation/pricing.js';
@@ -37,4 +38,13 @@ export const archive = async (req, res) => {
 export const revisions = (req, res) =>
   respond(req, res, service.listWeeklyRevisions(req.user, id(req), catalogList.parse(req.query)));
 export const watch = (req, res) =>
-  respond(req, res, service.lossRatioWatch(req.user, catalogList.parse(req.query)));
+  respond(
+    req,
+    res,
+    service.lossRatioWatch(
+      req.user,
+      catalogList
+        .extend({ areaPage: z.coerce.number().int().min(1).max(1000).default(1) })
+        .parse(req.query),
+    ),
+  );

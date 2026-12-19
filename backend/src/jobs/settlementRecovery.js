@@ -1,3 +1,4 @@
+import { withLease } from './lease.js';
 import { Event } from '../models/Event.js';
 import { afterVerified } from '../services/eventPipeline.js';
 import { databaseReady } from '../config/database.js';
@@ -34,7 +35,9 @@ export function startSettlementRecovery() {
     if (busy || !databaseReady()) return;
     busy = true;
     try {
-      cursor = await recoverSettlementBatch({ after: cursor });
+      await withLease('settlement', async () => {
+        cursor = await recoverSettlementBatch({ after: cursor });
+      });
     } catch {
       log('settlement.recovery.deferred');
     } finally {

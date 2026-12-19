@@ -122,6 +122,9 @@ export function LatestPayout() {
 // Display only the snapshot returned with this authorization. Never derive a new amount here.
 const inputs: Record<string, string> = {
   dailyBenefitPaise: 'Daily benefit',
+  tier: 'Saved weekly tier',
+  dailyRemainingPaise: 'Shared daily balance',
+  weeklyRemainingPaise: 'Weekly balance',
   severity: 'Severity',
   severityPercent: 'Severity multiplier',
   coveredDays: 'Covered days',
@@ -139,7 +142,7 @@ function Calculation({ p }: { p: Payout }) {
   const rows: [string, ReactNode][] = Object.entries(inputs).flatMap(
     ([key, label]) => {
       const v = c?.[key];
-      if (key === 'severity' && typeof v === 'string')
+      if ((key === 'severity' || key === 'tier') && typeof v === 'string')
         return [[label, v] as [string, ReactNode]];
       if (typeof v !== 'number' || !Number.isFinite(v)) return [];
       return [

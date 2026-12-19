@@ -1,4 +1,4 @@
-import { CITIES } from '../domain/cities.js';
+import { CITIES, isWorkArea } from '../domain/cities.js';
 import { ApiError } from '../utils/api.js';
 import { createJsonRequest } from '../weather/http.js';
 import { createOpenMeteoClient } from '../weather/openMeteoClient.js';
@@ -43,9 +43,9 @@ export function createForecastService({
 } = {}) {
   const cache = new Map();
   const retryAt = new Map();
-  let inFlight;
+  const inFlight = new Map();
 
-  async function refresh() {
+  async function refresh(locations) {
     const controller = new AbortController();
     let timer;
     const expired = new Promise((resolve) => {
@@ -56,19 +56,20 @@ export function createForecastService({
       }, deadlineMs);
     });
     const operations = Promise.allSettled([
-      Promise.resolve().then(() => client.weather(query, { signal: controller.signal })),
-      Promise.resolve().then(() => client.air(query, { signal: controller.signal })),
+      Promise.resolve().then(() => client.weather(query, { locations, signal: controller.signal })),
+      Promise.resolve().then(() => client.air(query, { locations, signal: controller.signal })),
     ]);
     const [weather, air] = await Promise.race([operations, expired]).finally(() =>
       clearTimeout(timer),
     );
     const issued = now();
-    for (const city of CITIES) {
+    for (const city of locations) {
       const weatherHours = weather?.status === 'fulfilled' && weather.value?.get?.(city);
       const airHours = air?.status === 'fulfilled' && air.value?.get?.(city);
       if (weatherHours instanceof Map && airHours instanceof Map) {
         const entry = { weather: weatherHours, air: airHours, issued };
         if (nextHours(entry, issued)) {
+          if (cache.size >= 256 && !cache.has(city)) cache.delete(cache.keys().next().value);
           cache.set(city, entry);
           retryAt.delete(city);
           continue;
@@ -97,14 +98,18 @@ export function createForecastService({
   }
 
   async function getForecast(city) {
-    if (!CITIES.includes(city)) throw new ApiError(400, 'INVALID_CITY', 'Choose a supported city.');
+    if (!isWorkArea(city)) throw new ApiError(400, 'INVALID_CITY', 'Choose a supported city.');
     const hit = available(city);
     if (hit) return hit;
     if ((retryAt.get(city) ?? 0) > now()) throw unavailable();
-    inFlight ??= refresh().finally(() => {
-      inFlight = undefined;
-    });
-    await inFlight;
+    const batch = CITIES.includes(city) ? CITIES : [city];
+    const key = batch[0];
+    if (!inFlight.has(key))
+      inFlight.set(
+        key,
+        refresh(batch).finally(() => inFlight.delete(key)),
+      );
+    await inFlight.get(key);
     const forecast = available(city);
     if (!forecast) throw unavailable();
     return forecast;

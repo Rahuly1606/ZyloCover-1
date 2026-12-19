@@ -327,7 +327,19 @@ describe('weekly worker calculator', () => {
 
 describe('weekly pricing administration', () => {
   it('shows real watch flags, estimated losses, calibration provenance and a city filter', async () => {
-    mount(<AdminWeeklyPricing />, () => watch);
+    mount(<AdminWeeklyPricing />, (path) =>
+      path === '/admin/pricing/exposure'
+        ? [
+            {
+              _id: 'Mumbai',
+              workers: 3,
+              maxEventPaise: 30000,
+              reservedPaise: 0,
+            },
+          ]
+        : watch,
+    );
+    expect(await screen.findByText(/Mumbai: 3 workers/)).toBeVisible();
     expect(await screen.findByText('Underpriced')).toBeVisible();
     expect(screen.getByText('126.3%')).toBeVisible();
     expect(screen.getByText('Assumed: Air pollution')).toBeVisible();
@@ -342,6 +354,7 @@ describe('weekly pricing administration', () => {
   it('saves a new revision, displays history and confirms archive', async () => {
     let current = standard;
     const requests = mount(<AdminWeeklyPricing />, (path, opts) => {
+      if (path === '/admin/pricing/exposure') return [];
       if (path.endsWith('/watch')) return watch;
       if (path.endsWith('/revisions')) return [current, standard];
       if (opts.method === 'PUT') {

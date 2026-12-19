@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { api, ApiProblem, errorText } from '../api';
@@ -12,6 +13,7 @@ import { Button } from '../ui';
 import { adminFeatures, workerFeatures } from './routes';
 
 export default function PortalLayout({ role }: { role: User['role'] }) {
+  const [expanded, setExpanded] = useState(false);
   const me = useSession(),
     q = useQueryClient(),
     navigate = useNavigate(),
@@ -64,11 +66,26 @@ export default function PortalLayout({ role }: { role: User['role'] }) {
     features = role === 'worker' ? workerFeatures : adminFeatures;
   return (
     <div className="zc-workspace">
-      <aside className="zc-rail">
+      <aside className="zc-rail" data-expanded={expanded}>
+        <button
+          type="button"
+          className="zc-menu-toggle"
+          aria-controls="portal-links"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {role === 'worker' ? 'Worker portal' : 'Operator desk'}
+          <span>
+            {expanded ? 'Close' : 'Menu'}
+            {expanded ? <X size={19} /> : <Menu size={19} />}
+          </span>
+        </button>
         <div className="zc-rail-title">
           {role === 'admin' ? 'Operator desk' : 'Worker portal'}
         </div>
         <nav
+          id="portal-links"
+          onClick={() => setExpanded(false)}
           aria-label={
             role === 'admin' ? 'Operator navigation' : 'Worker navigation'
           }

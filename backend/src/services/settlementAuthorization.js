@@ -1,3 +1,6 @@
+import { istDay } from '../weather/windows.js';
+import { User } from '../models/User.js';
+import { weeklyCalculation } from '../domain/weekly.js';
 import { Event } from '../models/Event.js';
 import { Policy } from '../models/Policy.js';
 import { Evaluation } from '../models/Evaluation.js';
@@ -91,11 +94,33 @@ export async function authorizeEvaluation(
         );
       const ruleHold = e.outcome === 'NEEDS_REVIEW' || checked.outcome === 'NEEDS_REVIEW';
       const held = ruleHold || reviewFlag === true;
-      const calculation = held ? null : calculatePayout(policy, checked);
+      const weekly = policy.snapshot.terms.weekly;
+      let calculation = null;
+      if (!held && weekly) {
+        // Serialize across weeks, including delayed settlements of expired policies.
+        const lock = await User.updateOne(
+          { _id: e.ownerId },
+          { $inc: { weeklyRevision: 1 } },
+          { session },
+        );
+        if (!lock.matchedCount) throw new Error('Missing weekly owner');
+        const at = +event.windowEnd - 1,
+          radius = 367 * 86400000;
+        const history = await Payout.find({
+          ownerId: e.ownerId,
+          amountPaise: { $gt: 0 },
+          weeklyAt: { $gte: new Date(at - radius), $lte: new Date(at + radius) },
+        })
+          .session(session)
+          .lean();
+        calculation = weeklyCalculation(policy, checked, event, history);
+      } else if (!held) calculation = calculatePayout(policy, checked);
       if (!held && !calculation.amountPaise)
         return notPaid(
           e,
-          'The illustrated benefit rounds to zero paise under the saved plan.',
+          weekly
+            ? 'No payable balance after daily, peril, event, weekly and rolling annual limits.'
+            : 'The illustrated benefit rounds to zero paise under the saved plan.',
           actorId,
           session,
         );
@@ -110,6 +135,13 @@ export async function authorizeEvaluation(
         simulated: true,
         idempotencyKey: key,
         status: 'PENDING',
+        ...(weekly && !held
+          ? {
+              weeklyDay: istDay(+event.windowEnd - 1),
+              weeklyAt: new Date(+event.windowEnd - 1),
+              weeklyPeril: event.type,
+            }
+          : {}),
         calculation,
         amountPaise: calculation?.amountPaise ?? 0,
         reason,

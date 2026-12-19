@@ -65,7 +65,6 @@ export const workerFeatures: PortalFeature[] = [
     path: 'forecast',
     label: '72-hour forecast',
     Component: Forecast,
-    nav: false,
   },
   { path: 'profile', label: 'Work profile', Component: ProfilePage },
 ];

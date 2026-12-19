@@ -1,10 +1,10 @@
+import { CitySelect } from '../account/CitySelect';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { api, errorText } from '../api';
 import {
-  cities,
   occupations,
   occupationText,
   profileSchema,
@@ -91,7 +91,7 @@ export default function ProfilePage() {
         </div>
         <div>
           <label htmlFor="city">Working city</label>
-          <select
+          <CitySelect
             id="city"
             defaultValue={user.profile?.city ?? ''}
             aria-invalid={!!errors.city}
@@ -101,10 +101,7 @@ export default function ProfilePage() {
             <option value="" disabled>
               Choose a city
             </option>
-            {cities.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          </CitySelect>
           {errors.city && (
             <span className="zc-issue" id="city-error">
               {errors.city.message}

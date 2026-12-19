@@ -1,6 +1,6 @@
+import { isWorkArea } from '../domain/cities.js';
 import mongoose from 'mongoose';
 import { TYPES } from '../domain/planTerms.js';
-import { CITIES } from './User.js';
 import { AGGREGATIONS, EVENT_STATES, SOURCES, UNITS } from '../validation/events.js';
 
 const { Schema } = mongoose;
@@ -25,7 +25,7 @@ const field = (type, extra = {}) => ({ type, required: true, immutable: true, ..
 const schema = new Schema(
   {
     type: field(String, { enum: TYPES }),
-    city: field(String, { enum: CITIES }),
+    city: field(String, { validate: isWorkArea }),
     value: field(Number, { validate: Number.isFinite }),
     unit: field(String, { enum: UNITS }),
     durationHours: field(Number, { min: 1, max: 168, validate: Number.isSafeInteger }),

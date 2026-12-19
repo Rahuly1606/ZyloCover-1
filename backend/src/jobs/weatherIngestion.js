@@ -1,3 +1,6 @@
+import { withLease } from './lease.js';
+import { monitoredAreas } from '../services/workAreas.js';
+import { calibrateWorkAreas } from './workAreaCalibration.js';
 import cron from 'node-cron';
 import { createProviderIngest } from '../services/events.js';
 import { CITIES } from '../domain/cities.js';
@@ -44,6 +47,7 @@ function observation(type, city, value, window) {
 export function createWeatherRunner(
   settings,
   {
+    getAreas = () => (databaseReady() ? monitoredAreas() : CITIES),
     fetchImpl = globalThis.fetch,
     request = createJsonRequest({ fetchImpl, timeoutMs: settings.timeoutMs }),
     openMeteo = createOpenMeteoClient(request),
@@ -59,6 +63,17 @@ export function createWeatherRunner(
   const providers = { 'open-meteo': ingestFactory('open-meteo'), openaq: ingestFactory('openaq') };
   let current;
   async function cycle() {
+    const areas = await getAreas();
+    const total = { status: 'completed', ...outcomes() };
+    for (let offset = 0; offset < areas.length; offset += 8) {
+      if (signal.aborted) return { ...total, status: 'stopped' };
+      const part = await batchCycle(areas.slice(offset, offset + 8));
+      for (const name of Object.keys(outcomes())) total[name] += part[name];
+      if (part.status !== 'completed') total.status = part.status;
+    }
+    return total;
+  }
+  async function batchCycle(locations) {
     const result = { status: 'completed', ...outcomes() };
     const started = now();
     const heat = completedWindows(started, 3, settings.backfillWindows);
@@ -75,11 +90,11 @@ export function createWeatherRunner(
       });
     }
     const weather = Promise.allSettled([
-      Promise.resolve().then(() => openMeteo.weather(params, { signal })),
+      Promise.resolve().then(() => openMeteo.weather(params, { signal, locations })),
     ]);
     // OpenAQ requests are intentionally serial across cities. Only fetch CAMS if a city/window needs it.
     const stations = new Map();
-    for (const city of CITIES) {
+    for (const city of locations) {
       if (signal.aborted) break;
       try {
         stations.set(
@@ -99,9 +114,10 @@ export function createWeatherRunner(
       }
     }
     const needAir =
-      !signal.aborted && CITIES.some((city) => daily.some((w) => !stations.get(city)?.has(w.end)));
+      !signal.aborted &&
+      locations.some((city) => daily.some((w) => !stations.get(city)?.has(w.end)));
     const air = needAir
-      ? Promise.resolve().then(() => openMeteo.air(params, { signal }))
+      ? Promise.resolve().then(() => openMeteo.air(params, { signal, locations }))
       : Promise.resolve(new Map());
     const [[weatherResult], [airResult]] = await Promise.all([weather, Promise.allSettled([air])]);
     const settled = [weatherResult, airResult];
@@ -118,7 +134,7 @@ export function createWeatherRunner(
       if (!Number.isFinite(value)) return skip(type, city, window, missing);
       readings.push({ provider, payload: observation(type, city, value, window) });
     }
-    for (const city of CITIES) {
+    for (const city of locations) {
       const w = weatherRows?.get(city);
       const pm = pmRows?.get(city);
       for (const bin of daily) {
@@ -187,9 +203,20 @@ let schedule;
 export function startWeatherIngestion(settings = readWeatherConfig()) {
   if (!settings.enabled || !settings.leader || schedule || !databaseReady()) return false;
   const runner = createWeatherRunner(settings);
-  const run = () => (databaseReady() ? runner.runOnce() : undefined);
+  const run = () =>
+    databaseReady()
+      ? withLease('weather', () => runner.runOnce()).catch(() => log('weather.ingestion.deferred'))
+      : undefined;
   const task = cron.schedule(settings.expression, run, { timezone: 'Asia/Kolkata' });
-  schedule = { runner, task };
+  const calibration = new AbortController();
+  const prepare = () => {
+    if (databaseReady())
+      void calibrateWorkAreas(calibration.signal).catch(() => log('weather.calibration.deferred'));
+  };
+  const timer = setInterval(prepare, 300000);
+  timer.unref();
+  if (settings.runOnStart) prepare();
+  schedule = { runner, task, timer, calibration };
   log('weather.ingestion.started');
   if (settings.runOnStart) void run();
   return true;
@@ -198,6 +225,8 @@ export async function stopWeatherIngestion() {
   const active = schedule;
   schedule = undefined;
   if (active) {
+    clearInterval(active.timer);
+    active.calibration.abort();
     active.task.destroy();
     await active.runner.stop();
   }

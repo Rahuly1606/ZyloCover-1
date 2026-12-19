@@ -1,5 +1,15 @@
 # Verification record
 
+## Expanded work areas
+
+The [directory and browser checks](docs/work-areas.md) cover name resolution, coordinate validation, per-city forecasts, saved profiles, activation restrictions and live provider samples. The original four-city verification below describes the earlier release.
+
+## Weekly integration and local release checks
+
+See [the weekly verification record](docs/weekly-verification.md) for the current Docker, advisory, browser and pricing results. The following sections describe earlier runs.
+
+## Historical evidence
+
 Only executed commands are reported as results. The evidence directory holds transcripts; snippets below are excerpts, not reconstructed success messages. Native checks use a fresh local replica set with a real `mongod`, not a substitute database. The Compose CLI validated the configuration and attempted startup; no Docker engine was available, so no container ran. No deployment was performed.
 
 ## Phase 1 — native simultaneous boot

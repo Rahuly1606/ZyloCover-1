@@ -30,7 +30,7 @@ function effectiveDaily(plan, settings, earnings) {
   return Math.min(daily, incomeLimit);
 }
 
-function scaledBenefit(daily, multiplierBps) {
+export function scaledBenefit(daily, multiplierBps) {
   integer(multiplierBps, 'tier multiplier');
   const amount = (BigInt(daily) * BigInt(multiplierBps) + BigInt(BPS / 2)) / BigInt(BPS);
   return integer(Number(amount), 'tier benefit');
@@ -65,6 +65,7 @@ export function calculatePreviewBenefit({
   settings,
   event,
   policyStartMs,
+  paidTodayPaise = 0,
   paidThisWeekPaise = 0,
   paidRollingYearPaise = 0,
   alreadyPaidPerilDay = false,
@@ -86,7 +87,11 @@ export function calculatePreviewBenefit({
   if (!Array.isArray(bands) || !bands.length) return response('PERIL_NOT_COVERED');
   if (!band) return response('BELOW_THRESHOLD');
   if (end < policyStartMs) return response('POLICY_NOT_STARTED');
-  if (end < policyStartMs + integer(plan.firstWaitHours, 'waiting hours') * HOUR_MS)
+  if (
+    end -
+      integer(event.durationHours ?? (event.type === 'heat' ? 3 : 24), 'duration', 1) * HOUR_MS <
+    policyStartMs + integer(plan.firstWaitHours, 'waiting hours') * HOUR_MS
+  )
     return response('WAITING_PERIOD');
   if (typeof alreadyPaidPerilDay !== 'boolean')
     throw new TypeError('Invalid paid-peril indicator.');
@@ -99,7 +104,9 @@ export function calculatePreviewBenefit({
     integer(paidRollingYearPaise, 'rolling annual paid amount');
   if (weekly <= 0) return response('WEEKLY_LIMIT');
   if (annual <= 0) return response('ANNUAL_LIMIT');
-  const amount = Math.min(scaledBenefit(daily, band.multiplierBps), weekly, annual);
+  const remainingDaily = daily - integer(paidTodayPaise, 'daily paid amount');
+  if (remainingDaily <= 0) return response('DAILY_LIMIT');
+  const amount = Math.min(scaledBenefit(daily, band.multiplierBps), remainingDaily, weekly, annual);
   return amount > 0 ? response('PAYABLE', amount) : response('NO_BENEFIT');
 }
 
@@ -242,7 +249,7 @@ export function calculateWeeklyQuote({
     listWeeklyPaise: Math.round(list),
     discountedWeeklyExactPaise: discounted,
     clampApplied: adjusted < minimum ? 'min' : adjusted > maximum ? 'max' : null,
-    underpriced: technical > maximum,
+    underpriced: finalWeeklyPaise <= 0 || expected > finalWeeklyPaise * target,
     expectedLossRatio: finalWeeklyPaise > 0 ? expected / finalWeeklyPaise : null,
     targetLossRatioBps: settings.targetLossRatioBps,
     noClaimDiscountBps,

@@ -13,7 +13,6 @@ const calc = new Schema(
     ...Object.fromEntries(
       [
         'dailyBenefitPaise',
-        'severityPercent',
         'coveredDays',
         'uncappedPaise',
         'perEventLimitPaise',
@@ -25,6 +24,11 @@ const calc = new Schema(
         'amountPaise',
       ].map((k) => [k, int()]),
     ),
+    severityPercent: { type: Number, required: true, min: 0, max: 1000 },
+    dailyRemainingPaise: int(false),
+    weeklyRemainingPaise: int(false),
+    multiplierBps: int(false),
+    tier: String,
     severity: { type: String, enum: ['moderate', 'severe', 'extreme'], required: true },
   },
   { _id: false, strict: 'throw' },
@@ -38,6 +42,9 @@ const schema = new Schema(
       match: /^[0-9a-f]{64}$/,
       unique: true,
     },
+    weeklyDay: String,
+    weeklyAt: Date,
+    weeklyPeril: String,
     ownerId: ref('User'),
     policyId: ref('Policy'),
     eventId: ref('Event'),
@@ -60,6 +67,14 @@ const schema = new Schema(
     paidAt: { type: Date, default: null },
   },
   { timestamps: true, strict: 'throw', versionKey: false },
+);
+schema.index(
+  { ownerId: 1, weeklyDay: 1, weeklyPeril: 1 },
+  { unique: true, partialFilterExpression: { weeklyDay: { $exists: true } } },
+);
+schema.index(
+  { ownerId: 1, weeklyAt: 1 },
+  { partialFilterExpression: { weeklyAt: { $exists: true } } },
 );
 schema.index({ policyId: 1, eventId: 1 }, { unique: true });
 schema.index({ ownerId: 1, createdAt: -1, _id: -1 });

@@ -43,6 +43,20 @@ export default function Marketplace() {
       title="Plan marketplace"
       help="Compare the cover you would have on a disrupted shift. These are simulated plans, not insurance offers."
     >
+      {u.profile &&
+        plans.length > 0 &&
+        !plans.some((p) => p.terms.cityPercent[u.profile!.city] != null) && (
+          <Card>
+            <h2>Weekly options in {u.profile.city}</h2>
+            <p>
+              The Shift catalogue below has no saved rate for this location.
+              Check the weekly calculator for local pricing and availability.
+            </p>
+            <Link className="zc-inline-link" to="/worker/benefit-calculator">
+              Explore weekly plans
+            </Link>
+          </Card>
+        )}
       {!u.profile && (
         <Card>
           <p>

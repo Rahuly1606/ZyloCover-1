@@ -1,3 +1,4 @@
+import { screenedQuote } from '../src/services/pricingCatalogue.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
@@ -150,6 +151,17 @@ function twelveMonths() {
 }
 const choices = { plan, city, occupation, settings };
 
+test('stress replay blocks loss-making quotes even with a passing modeled price', () => {
+  const history = twelveMonths();
+  const options = { city, occupation };
+  const normal = screenedQuote(plan, settings, history, options, 1);
+  assert.equal(normal.replayLossRatio, 0);
+  assert.equal(normal.underpriced, false);
+  for (const row of history.records) row.rain = 220;
+  const stressed = screenedQuote(plan, settings, history, options, 1);
+  assert.ok(stressed.replayLossRatio > 1);
+  assert.equal(stressed.underpriced, true);
+});
 test('replay skips first waiting period and pays the first qualifying heat block per IST day', () => {
   const history = twelveMonths();
   history.records[0].rain = 205;

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cities } from '../account/session';
+
 import { api, apiPage, ApiProblem, type ApiOptions } from '../api';
 import { inr } from '../cover/domain';
 
@@ -10,7 +10,7 @@ export const perils = ['rain', 'heat', 'aqi'] as const;
 export const perilNames = { rain: 'Rain', heat: 'Heat', aqi: 'Air pollution' };
 export const perilUnits = { rain: 'mm', heat: '°C', aqi: 'PM-only AQI' };
 const peril = z.enum(perils);
-const city = z.enum(cities);
+const city = z.string().min(1);
 const text = z.string().min(1);
 const nn = z.number().nonnegative();
 const integer = z.int().nonnegative();
@@ -83,7 +83,9 @@ export const quoteSchema = z.object({
     occupationFactorBps: nn,
     listWeeklyPaise: nn,
     clampApplied: z.enum(['min', 'max']).nullable(),
+    needsCalibration: z.boolean().optional(),
     underpriced: z.boolean(),
+    replayLossRatio: nn.nullable().optional(),
     expectedLossRatio: nn.nullable(),
     targetLossRatioBps: nn.optional(),
     affordabilityThresholdBps: nn.optional(),
@@ -126,6 +128,8 @@ export const backtestSchema = z.discriminatedUnion('available', [
   }),
 ]);
 export const watchSchema = z.object({
+  areaPage: z.int().positive().optional(),
+  areaPages: z.int().positive().optional(),
   rows: z.array(
     z.object({
       planId: text,
@@ -135,6 +139,7 @@ export const watchSchema = z.object({
       expectedWeeklyLossPaise: nn,
       expectedLossRatio: nn.nullable(),
       underpriced: z.boolean(),
+      replayLossRatio: nn.nullable().optional(),
       assumptionPerils: z.array(peril),
       riskSources: z.partialRecord(peril, text),
     }),
@@ -167,7 +172,7 @@ export type PlanWrite = Omit<
 >;
 export interface Scenario {
   planId: string;
-  city: (typeof cities)[number];
+  city: string;
   occupation: string;
   termWeeks: number;
   claimFreeWeeks?: number;

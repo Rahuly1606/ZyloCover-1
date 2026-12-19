@@ -1,6 +1,6 @@
+import { workArea } from '../domain/cities.js';
 import { z } from 'zod';
 import { TYPES } from '../domain/planTerms.js';
-import { CITIES } from '../models/User.js';
 import { pagination } from './accounts.js';
 
 export const SOURCES = Object.freeze(['simulated', 'live']);
@@ -25,7 +25,7 @@ const timestamp = z.iso
   );
 export const observationInput = z.strictObject({
   type: z.enum(TYPES),
-  city: z.enum(CITIES),
+  city: workArea,
   value: z.number(),
   unit: z.enum(UNITS),
   durationHours: z.int().min(1).max(168),
@@ -82,6 +82,6 @@ const history = z.strictObject({
 });
 export const conditionsQuery = history;
 export const adminEventQuery = history.extend({
-  city: z.enum(CITIES).optional(),
+  city: workArea.optional(),
   status: z.enum(EVENT_STATES).optional(),
 });

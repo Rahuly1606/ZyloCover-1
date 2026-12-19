@@ -1,3 +1,4 @@
+import { monitoredAreas } from '../services/workAreas.js';
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import { MongoTargetError, readMongoTarget } from '../config/mongoTarget.js';
 import { loadWeeklyPricingSettings } from '../models/PricingSettings.js';
@@ -36,13 +37,21 @@ try {
         );
         process.exitCode = 2;
       } else {
-        const entries = await collectPricingHistory({
-          settings,
-          signal: controller.signal,
-          notify: (msg) => emit('pricing.calibration.notice', msg),
-        });
+        const areas = await monitoredAreas();
+        const saved = [];
+        for (let i = 0; i < areas.length; i += 4)
+          saved.push(
+            ...(await savePricingHistory(
+              await collectPricingHistory({
+                locations: areas.slice(i, i + 4),
+                settings,
+                signal: controller.signal,
+                notify: (msg) => emit('pricing.calibration.notice', msg),
+              }),
+            )),
+          );
         if (controller.signal.aborted) throw new Error('Cancelled');
-        const saved = await savePricingHistory(entries);
+
         for (const { city, updated } of saved) {
           const evidence = await loadPricingHistory(city);
           emit('pricing.calibration.city', {
@@ -67,7 +76,8 @@ try {
                 triggerDaysPerYear: risk.triggerDaysPerYear,
                 avgTierMultiplierBps: risk.avgTierMultiplierBps,
                 monthlyShares: risk.monthlyShares,
-                placeholderDaysPerYear: settings.fallback[city][peril].triggerDaysPerYear,
+                placeholderDaysPerYear:
+                  settings.fallback[city]?.[peril]?.triggerDaysPerYear ?? null,
                 validDays: risk.validDays,
                 coverage: risk.coverage,
                 calibratedAt: risk.calibratedAt,

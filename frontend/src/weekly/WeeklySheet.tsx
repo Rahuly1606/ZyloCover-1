@@ -56,11 +56,7 @@ export function PlanComparison({
     ['Weekly limit', (p) => asInr(p.weeklyLimitPaise)],
     ['Rolling 12-month limit', (p) => asInr(p.annualLimitPaise)],
     ['Wait on first activation', (p) => `${p.firstWaitHours} hours`],
-    [
-      'Proposed term',
-      (p) =>
-        `${p.termDays} days${p.autoRenew ? ', simulated auto-renewal' : ''}`,
-    ],
+    ['Proposed term', (p) => `${p.termDays} days, optional renewal`],
     ...perils.map((type): [string, (plan: Plan) => ReactNode] => [
       perilNames[type],
       (p) => {

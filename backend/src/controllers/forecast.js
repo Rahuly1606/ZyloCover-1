@@ -1,8 +1,8 @@
+import { workArea } from '../domain/cities.js';
 import { z } from 'zod';
-import { CITIES } from '../domain/cities.js';
 import { ok } from '../utils/api.js';
 
-const queryInput = z.strictObject({ city: z.enum(CITIES) });
+const queryInput = z.strictObject({ city: workArea });
 export function forecastController(service) {
   return async (req, res) => {
     const { city } = queryInput.parse(req.query);

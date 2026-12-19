@@ -6,19 +6,25 @@ Simulated prototype. A native service check and a Compose run are different piec
 
 | Phase | Exit check | State |
 |---|---|---|
-| 1 | Every service boots and answers readiness | Passed natively; Compose config valid, boot blocked: no engine |
+| 1 | Every service boots and answers readiness | Passed locally and in isolated Docker Compose |
 | 2 | Auth, roles and ownership tests | Passed |
 | 3 | Components render; responsive check | Passed |
 | 4 | Plan and policy tests | Passed |
 | 5 | All three observations traverse ingestion | Passed |
 | 6 | Every deterministic rule tested | Passed |
 | 7 | Payout concurrency and idempotency | Passed |
-| 8 | Advisory service and offline behavior | Pending |
-| 9 | Admin flows use persisted data | Pending |
-| 10 | Full suites and browser workflow | Pending |
-| 11 | Documentation matches the implementation | Pending |
+| 8 | Advisory service and offline behavior | Fitted on four city archives. Offline worker journey passed |
+| 9 | Admin flows use persisted data | MongoDB API tests, operator journey and weekly editor checked |
+| 10 | Full suites and browser workflow | See the latest run in TESTING.md |
+| 11 | Documentation matches the implementation | Weekly and deployment guides updated |
 
-## Decisions
+## Current decisions
+
+Weekly activation supersedes the preview-only scope of ADR-018. Existing Shift snapshots keep their saved terms. Weekly terms require complete windows and share a daily cap. The first successful reservation wins when observations arrive out of order. A separate premium debit collection preserves the payout ledger contract.
+
+The 65% modeled target and 100% historical stress cutoff are simulation assumptions. No trained model changes amounts or eligibility. Scheduled workers use renewable MongoDB leases in addition to transactional idempotency. Deployment remains local.
+
+## Earlier decisions
 
 **ADR-001 — Native evidence is not Compose evidence.** Context: the build host has Node and Python, but neither Docker nor mongod on PATH. Decision: provide Compose and a native integration harness using `mongodb-memory-server-core` (dev-only, launches an actual MongoDB binary, not an emulator). Alternative: mock persistence or claim Compose success from YAML parsing. Consequence: transaction and HTTP checks can run here; container build, networking and boot remain separate acceptance tests.
 

@@ -1,3 +1,4 @@
+import { isWorkArea } from '../domain/cities.js';
 import mongoose from 'mongoose';
 
 import { CITIES } from '../domain/cities.js';
@@ -7,7 +8,7 @@ const profile = new mongoose.Schema(
   {
     occupation: { type: String, enum: OCCUPATIONS, required: true },
     platform: { type: String, trim: true, minlength: 1, maxlength: 80, required: true },
-    city: { type: String, enum: CITIES, required: true },
+    city: { type: String, validate: isWorkArea, required: true },
   },
   { _id: false, strict: 'throw' },
 );
@@ -26,6 +27,7 @@ const schema = new mongoose.Schema(
     role: { type: String, enum: ['worker', 'admin'], required: true, default: 'worker' },
     profile: { type: profile, default: null },
     disabled: { type: Boolean, default: false, required: true },
+    weeklyRevision: { type: Number, select: false },
     authVersion: {
       type: Number,
       default: 0,

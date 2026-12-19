@@ -1,6 +1,50 @@
+import { useState } from 'react';
+import { AreaSearch } from './account/CitySelect';
+import { MapPin, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, CloudRain, Sun, Wind } from 'lucide-react';
 
+function LocationFinder() {
+  const [selected, setSelected] = useState('');
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="zc-container zc-finder" aria-label="Work locations">
+      <div className="zc-finder-top">
+        <span className="zc-pin">
+          <MapPin size={24} />
+        </span>
+        <div>
+          <h2>{selected || 'Where do you work?'}</h2>
+          <p>
+            {selected
+              ? 'Check the local forecast in your worker account. Plan availability depends on weather history.'
+              : 'Find your work area across India, from metro hubs to smaller towns.'}
+          </p>
+        </div>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open
+            ? 'Close directory'
+            : selected
+              ? 'Change location'
+              : 'Find your city'}{' '}
+          <ArrowUpRight size={18} />
+        </button>
+      </div>
+      {open && (
+        <AreaSearch
+          onPick={(area) => {
+            setSelected(area);
+            setOpen(false);
+          }}
+        />
+      )}
+    </section>
+  );
+}
 function ShiftMap() {
   return (
     <figure className="zc-map">
@@ -189,6 +233,9 @@ export default function Public() {
       <section className="zc-hero" aria-labelledby="zc-hero-title">
         <div className="zc-container zc-hero-inner">
           <div className="zc-hero-copy">
+            <span className="zc-kicker">
+              <MapPin size={16} /> For gig workers across India
+            </span>
             <h1 id="zc-hero-title">When weather cuts a shift short.</h1>
             <p>
               Explore how a rainstorm, heatwave or smog episode can trigger a
@@ -209,6 +256,7 @@ export default function Public() {
           <ShiftMap />
         </div>
       </section>
+      <LocationFinder />
       <nav className="zc-section-nav" aria-label="About ZyloCover">
         <div className="zc-container">
           <a href="#coverage">What’s covered</a>
@@ -295,6 +343,11 @@ export default function Public() {
           </div>
         </div>
       </section>
+      <p className="zc-container zc-attribution">
+        Work area directory adapted from{' '}
+        <a href="https://www.geonames.org/">GeoNames</a> under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      </p>
       <footer className="zc-public-foot" id="contact">
         <div className="zc-container zc-split">
           <div>

@@ -1,0 +1,411 @@
+.zc-area {
+  min-width: 0;
+  width: 100%;
+}
+.zc-area select {
+  max-width: 100%;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.zc-area .zc-area-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 40px;
+  color: #08665e;
+  font-weight: 650;
+  font-size: 0.9rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.zc-area-toggle:hover {
+  text-decoration: underline;
+}
+.zc-area-search {
+  background: white;
+  padding: 0.75rem;
+  border: 1px solid #c4dbda;
+  border-radius: 1rem;
+  min-width: 0;
+}
+.zc-area-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.65rem;
+  border: 1px solid #809da0;
+  border-radius: 0.65rem;
+  color: #166c68;
+}
+.zc-area-input:focus-within {
+  box-shadow: 0 0 0 3px #9ce9da;
+}
+.zc-area-search .zc-area-input input {
+  font-size: 1rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.35rem;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+  background: white;
+  color: #102b45;
+}
+.zc-area-search [role='status'] {
+  font-size: 0.8rem;
+  color: #456071;
+  padding: 0.6rem 0.25rem;
+}
+.zc-area-results {
+  max-height: min(38dvh, 19rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.zc-area-search .zc-area-results button {
+  background: #fff;
+  border: none;
+  border-top: 1px solid #e2efeb;
+  cursor: pointer;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: left;
+  width: 100%;
+  padding: 0.6rem 0.3rem;
+  color: #132f41;
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.zc-area-results svg {
+  color: #08776d;
+  flex: none;
+}
+.zc-area-results small {
+  color: #4c6571;
+  margin-left: auto;
+  text-align: right;
+}
+.zc-area-search .zc-area-results button:is(:hover, :focus-visible) {
+  background: #e9faf6;
+}
+.zc-public .zc-hero {
+  background:
+    radial-gradient(ellipse at 83% 35%, #bdece5, transparent 48%),
+    linear-gradient(120deg, #fbfcf7, #e8f6f4);
+}
+.zc-kicker,
+.zc-shift-overview span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  color: #076960;
+  margin-bottom: 1rem;
+}
+.zc-public .zc-map {
+  box-shadow: 0 22px 50px -22px #10394980;
+  border-radius: 1.75rem;
+}
+.zc-public .zc-finder {
+  margin-block: 1.4rem;
+  border: 1px solid #cce1de;
+  border-radius: 1.3rem;
+  background: white;
+  padding: clamp(1rem, 2.4vw, 2rem);
+  box-shadow: 0 10px 28px -18px #1334474d;
+}
+.zc-finder-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.2rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.zc-finder-top h2 {
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  margin: 0 0 0.35rem;
+}
+.zc-finder-top p {
+  color: #456071;
+  margin: 0;
+}
+.zc-pin {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  background: #dcf6ee;
+  color: #08655f;
+}
+.zc-finder-top button,
+.zc-shift-overview a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  min-height: 46px;
+  border-radius: 0.8rem;
+  padding: 0.65rem 1rem;
+  background: #076960;
+  color: white;
+  cursor: pointer;
+}
+.zc-finder-top button:hover {
+  background: #084842;
+}
+.zc-finder .zc-area-search {
+  margin-top: 1rem;
+}
+.zc-shift-overview {
+  background:
+    radial-gradient(ellipse at 90% 100%, #117c71, transparent 65%), #123850;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 1.35rem;
+  margin-block: 1.3rem;
+}
+.zc-shift-overview span {
+  color: #a5f1e4;
+  margin-bottom: 0.45rem;
+}
+.zc-panel-body .zc-shift-overview h2 {
+  color: white;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.zc-shift-overview div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.zc-shift-overview a {
+  background: white;
+  color: #104550;
+  text-decoration: none;
+}
+.zc-shift-overview a:hover {
+  background: #d6faf3;
+}
+.zc-outlook {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin: 1.15rem 0;
+}
+.zc-outlook div {
+  background: #e4f6f1;
+  padding: 1rem;
+  border-radius: 0.95rem;
+  color: #114f48;
+}
+.zc-outlook div:first-child {
+  background: #fff1d9;
+  color: #783f07;
+}
+.zc-outlook div:last-child {
+  background: #e8f1fb;
+  color: #204668;
+}
+.zc-outlook span {
+  font-size: 0.86rem;
+}
+.zc-outlook strong {
+  display: block;
+  font-size: 1.4rem;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 680px) {
+  .zc-finder-top {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: start;
+  }
+  .zc-finder-top button {
+    grid-column: 1/-1;
+  }
+  .zc-shift-overview div:last-child,
+  .zc-shift-overview a {
+    width: 100%;
+  }
+  .zc-workspace .zc-forecast-controls .zc-field {
+    width: 100%;
+  }
+  .zc-area select,
+  .zc-workspace input,
+  .zc-workspace select {
+    font-size: 1rem;
+  }
+  .zc-public .zc-hero-inner {
+    gap: 1.6rem;
+    padding-block: 2.1rem;
+  }
+  .zc-public .zc-hero h1 {
+    font-size: clamp(2.6rem, 11.4vw, 4rem);
+  }
+  .zc-area-results button {
+    flex-wrap: wrap;
+  }
+  .zc-outlook div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+  .zc-outlook {
+    grid-template-columns: 1fr;
+  }
+}
+
+.zc-menu-toggle {
+  display: none;
+}
+.zc-public .zc-coverage-grid article {
+  border-radius: 1.2rem;
+  border: 1px solid #d7e5e7;
+  background: #f5fafc;
+  padding: clamp(1.25rem, 2vw, 1.9rem);
+}
+.zc-public .zc-coverage-grid article:nth-child(2) {
+  background: #fff8eb;
+  border-color: #f3e4c9;
+}
+.zc-public .zc-coverage-grid article:nth-child(2) svg {
+  color: #a35913;
+}
+.zc-public .zc-coverage-grid article:nth-child(3) {
+  background: #eff9f5;
+}
+.zc-public .zc-coverage-grid svg {
+  padding: 0.55rem;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 1rem;
+  box-shadow: 0 3px 12px #102b4510;
+  background: white;
+}
+.zc-workspace .zc-rail {
+  background: #fff;
+  border: 1px solid #d7e6e6;
+  box-shadow: 0 10px 35px -25px #14344266;
+  border-radius: 1rem;
+}
+.zc-workspace .zc-rail nav a {
+  border-radius: 0.65rem;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+}
+.zc-hour-chart {
+  margin: 1rem 0 1.4rem;
+  border: 1px solid #d9e6e4;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: linear-gradient(180deg, #effaf8, white);
+}
+.zc-hour-chart figcaption,
+.zc-hour-chart div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-weight: 650;
+  font-size: 0.88rem;
+  color: #155b54;
+}
+.zc-hour-chart div {
+  color: #456071;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+.zc-hour-chart svg {
+  width: 100%;
+  height: clamp(6rem, 13vw, 9rem);
+  display: block;
+}
+@media (max-width: 700px) {
+  .zc-workspace .zc-rail {
+    margin-bottom: 1.2rem;
+    padding: 0.4rem 0.85rem;
+  }
+  .zc-menu-toggle,
+  .zc-menu-toggle span {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 700;
+  }
+  .zc-menu-toggle {
+    width: 100%;
+    min-height: 44px;
+    color: #14354b;
+    cursor: pointer;
+  }
+  .zc-menu-toggle span {
+    color: #076960;
+    font-size: 0.91rem;
+  }
+  .zc-rail .zc-rail-title,
+  .zc-rail[data-expanded='false'] :is(nav, .zc-identity) {
+    display: none;
+  }
+  .zc-workspace .zc-rail[data-expanded='true'] nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.2rem;
+  }
+  .zc-workspace .zc-rail nav a {
+    padding: 0.5rem;
+    font-size: 0.92rem;
+  }
+  .zc-workspace .zc-identity {
+    padding-bottom: 0.5rem;
+  }
+}
+
+.zc-area-pages {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+.zc-area-search .zc-area-pages button {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #075e54;
+  background: #e8f6f2;
+  border-radius: 0.6rem;
+  border: 0;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+}
+.zc-area-search .zc-area-pages button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.zc-public .zc-attribution {
+  font-size: 0.82rem;
+  color: #456071;
+  padding-bottom: 1.1rem;
+}
+.zc-attribution a {
+  text-decoration: underline;
+  color: #075e54;
+}

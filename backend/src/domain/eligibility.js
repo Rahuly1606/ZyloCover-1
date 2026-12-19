@@ -63,6 +63,8 @@ function interval(event, policy, terms) {
   const ready = start + terms.waitingHours * HOUR;
   if (!Number.isFinite(ready) || !Number.isFinite(new Date(ready).getTime()))
     return r(null, 'The saved waiting period cannot be evaluated.');
+  if (terms.weekly && at - event.durationHours * HOUR < ready)
+    return r(false, 'The complete observation must start after the initial wait.');
   if (at < ready)
     return r(
       false,
@@ -72,11 +74,20 @@ function interval(event, policy, terms) {
 }
 function measurement(event, terms) {
   const r = (p, s) => rule('THRESHOLD_DURATION', 'Measurement and duration', p, s);
-  const t = terms?.rules?.[event.type];
+  const bands = terms?.weekly?.perils[event.type];
+  const t = terms?.weekly
+    ? { threshold: bands?.[0]?.threshold, durationHours: event.type === 'heat' ? 3 : 24 }
+    : terms?.rules?.[event.type];
   if (
     !t ||
-    ![t.threshold, t.severe, t.extreme, event.value].every(Number.isFinite) ||
-    !(t.threshold < t.severe && t.severe < t.extreme) ||
+    ![t.threshold, event.value].every(Number.isFinite) ||
+    (!terms.weekly &&
+      !(
+        Number.isFinite(t.severe) &&
+        Number.isFinite(t.extreme) &&
+        t.threshold < t.severe &&
+        t.severe < t.extreme
+      )) ||
     !Number.isSafeInteger(t.durationHours) ||
     t.durationHours < 1 ||
     !Number.isSafeInteger(event.durationHours) ||
@@ -96,6 +107,12 @@ function measurement(event, terms) {
       ? event.aggregation === 'total' && event.durationHours === 24
       : event.aggregation === 'sustained' ||
         (event.type === 'aqi' && event.aggregation === 'average24h' && event.durationHours === 24);
+  if (
+    terms.weekly &&
+    (event.durationHours !== t.durationHours ||
+      (event.type === 'aqi' && event.aggregation !== 'average24h'))
+  )
+    return r(false, 'Weekly coverage requires the calibrated observation window.');
   if (!okWindow)
     return r(false, 'The aggregation or observation window is not valid for this trigger.');
   const unit = { mm: 'mm', C: '°C', CPCB_AQI: 'CPCB AQI' }[event.unit];
@@ -194,14 +211,17 @@ export function evaluatePolicy(
       ? 'NEEDS_REVIEW'
       : 'ELIGIBLE';
   const tier = terms?.rules?.[event.type];
+  const band = terms?.weekly?.perils[event.type]?.findLast((b) => event.value >= b.threshold);
   const severity =
-    m.passed === true
-      ? event.value >= tier.extreme
-        ? 'extreme'
-        : event.value >= tier.severe
-          ? 'severe'
-          : 'moderate'
-      : null;
+    band && m.passed
+      ? { T0: 'moderate', T1: 'moderate', T2: 'severe', T3: 'extreme' }[band.id]
+      : m.passed === true
+        ? event.value >= tier.extreme
+          ? 'extreme'
+          : event.value >= tier.severe
+            ? 'severe'
+            : 'moderate'
+        : null;
   // Trigger instant = inclusive end of observed data, compared to the policy's
   // half-open coverage interval. Round any insured fraction of a day up to one;
   // don't multiply benefits for days entirely before coverage or the wait ended.

@@ -1,7 +1,8 @@
+import { CitySelect } from '../account/CitySelect';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useOutletContext } from 'react-router-dom';
-import { cities, type User } from '../account/session';
+import { type User } from '../account/session';
 import { EvaluationPanel } from '../eligibility/Evaluations';
 import { EventPayouts } from '../payments/Payouts';
 import { api, ApiProblem, errorText } from '../api';
@@ -209,16 +210,12 @@ export default function Simulator() {
                   </select>
                 </Field>
                 <Field label="Location">
-                  <select
+                  <CitySelect
                     value={draft.city}
                     onChange={(e) =>
                       edit({ city: e.target.value as Draft['city'] })
                     }
-                  >
-                    {cities.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
+                  ></CitySelect>
                 </Field>
                 <Field
                   label="Severity preset"

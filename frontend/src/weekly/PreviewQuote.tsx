@@ -1,8 +1,9 @@
+import { CitySelect } from '../account/CitySelect';
 import { lazy, Suspense, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { CalendarDays, ReceiptText } from 'lucide-react';
-import { cities } from '../account/session';
-import { errorText } from '../api';
+
+import { api, errorText } from '../api';
 import { Rows } from '../cover/parts';
 import {
   Badge,
@@ -153,8 +154,11 @@ function QuoteReceipt({
         />
         {q.underpriced && (
           <p className="zc-week-warning">
-            Loss-ratio watch: the technical price exceeds the plan’s maximum.
-            This does not change the list-price band.
+            Loss-ratio watch:{' '}
+            {(q.replayLossRatio ?? 0) > 1
+              ? 'historical payouts exceeded modeled premiums.'
+              : 'the final premium falls below the required price.'}
+            Activation is blocked.
           </p>
         )}
         <div className="zc-week-risk">
@@ -280,6 +284,140 @@ function History({ data }: { data: Backtest }) {
   );
 }
 
+function Activation({
+  result,
+  scenario,
+}: {
+  result: Quote;
+  scenario: Scenario;
+}) {
+  const advisory = useMutation({
+    mutationFn: () =>
+      api<{
+        state: string;
+        probability: number;
+        through: string;
+        brier: number;
+        baseline: number;
+      }>('/pricing/advisory', {
+        method: 'POST',
+        data: { city: scenario.city, planId: scenario.planId },
+      }),
+  });
+  const [renewWeekly, setRenewWeekly] = useState(false);
+  const activate = useMutation({
+    mutationFn: () =>
+      api<{ id: string }>('/pricing/activate', {
+        method: 'POST',
+        data: {
+          ...scenario,
+          renewWeekly,
+          version: result.plan.version,
+          acceptedPaise: result.quote.finalWeeklyPaise,
+        },
+      }),
+  });
+  const [agree, setAgree] = useState(false);
+  if (activate.data)
+    return (
+      <p role="status">
+        Simulated coverage activated.{' '}
+        <a href={'/worker/policies/' + activate.data.id}>View policy</a>
+      </p>
+    );
+  return (
+    <Card>
+      <h3>One week of simulated cover</h3>
+      <p>
+        12-month payout / premium stress test:{' '}
+        {result.quote.replayLossRatio == null
+          ? 'unavailable'
+          : percent(result.quote.replayLossRatio)}
+        . For simulation only. Earnings are self-reported and stored with your
+        activated policy.
+      </p>
+      <p>
+        City readings can differ from conditions on your route and actual lost
+        earnings. Multiple events share a daily limit of{' '}
+        {asInr(result.quote.effectiveDailyPaise)}. Each purchase starts a{' '}
+        {result.plan.firstWaitHours}-hour wait. Only full observation windows
+        after the wait qualify. Continuous renewals carry the original wait
+        forward.
+      </p>
+      <Button
+        type="button"
+        variant="quiet"
+        disabled={advisory.isPending}
+        onClick={() => advisory.mutate()}
+      >
+        Estimate seasonal trigger risk
+      </Button>
+      {advisory.isError || advisory.data?.state === 'offline' ? (
+        <p>Advisory offline. Pricing is independent.</p>
+      ) : advisory.data?.state === 'insufficient' ? (
+        <p>Insufficient complete archive days.</p>
+      ) : advisory.data?.state === 'fitted' ? (
+        <p>
+          Estimated daily trigger probability this month:{' '}
+          {percent(advisory.data.probability)} using data through{' '}
+          {advisory.data.through}. Holdout Brier score{' '}
+          {advisory.data.brier.toFixed(4)} vs constant baseline{' '}
+          {advisory.data.baseline.toFixed(4)} (lower is better). Advisory only.
+        </p>
+      ) : null}
+      {result.quote.needsCalibration && (
+        <p className="zc-week-warning">
+          Local weather history is still needed. This comparison uses the
+          highest pilot trigger frequency per missing peril. Save the city in
+          your work profile for local calibration.
+        </p>
+      )}
+      {result.quote.needsCalibration ||
+      result.quote.underpriced ||
+      scenario.termWeeks !== 1 ||
+      scenario.claimFreeWeeks ||
+      !scenario.declaredDailyEarningsPaise ? (
+        <p>
+          Activation requires daily earnings, a single week without discounts
+          and a price meeting the loss-ratio target.
+        </p>
+      ) : (
+        <>
+          <label>
+            <input
+              type="checkbox"
+              checked={renewWeekly}
+              onChange={(e) => {
+                setRenewWeekly(e.target.checked);
+                setAgree(false);
+              }}
+            />{' '}
+            Renew automatically at this same simulated price up to 52 weeks.
+            Each debit is scheduled in the final five minutes. Stop renewal from
+            My policies before then.
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={agree}
+              onChange={(e) => setAgree(e.target.checked)}
+            />{' '}
+            I confirm the selected occupation, daily earnings and work area and
+            accept a simulated debit of {asInr(result.quote.finalWeeklyPaise)}.
+          </label>
+          <Button
+            type="button"
+            disabled={!agree || activate.isPending}
+            onClick={() => activate.mutate()}
+          >
+            Activate one week
+          </Button>
+          {activate.isError && <p role="alert">{errorText(activate.error)}</p>}
+        </>
+      )}
+    </Card>
+  );
+}
 function QuoteWorkbench({
   catalog,
   city,
@@ -329,7 +467,7 @@ function QuoteWorkbench({
     const get = (name: string) => String(form.get(name) ?? '');
     clear();
     try {
-      const requestedCity = cities.find((c) => c === get('city'));
+      const requestedCity = get('city');
       const occupation = catalog.occupations.find(
         (o) => o.value === get('occupation'),
       );
@@ -400,7 +538,7 @@ function QuoteWorkbench({
           >
             <Field
               label="Plan"
-              hint="These plans are for comparison, not activation."
+              hint="Eligible one-week quotes can be activated after review."
             >
               <select
                 name="plan"
@@ -416,14 +554,11 @@ function QuoteWorkbench({
               </select>
             </Field>
             <Field label="City">
-              <select name="city" defaultValue={city ?? ''} required>
+              <CitySelect name="city" defaultValue={city ?? ''} required>
                 <option value="" disabled>
                   Select a city
                 </option>
-                {cities.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
+              </CitySelect>
             </Field>
             <Field label="Occupation">
               <select name="occupation" defaultValue="" required>
@@ -508,7 +643,20 @@ function QuoteWorkbench({
               onRetry={refreshCatalogue}
             />
           ) : result ? (
-            <QuoteReceipt result={result} choosePlan={choose} />
+            <>
+              <QuoteReceipt result={result} choosePlan={choose} />
+              {city && quote.variables && (
+                <Activation
+                  key={
+                    JSON.stringify(quote.variables) +
+                    result.plan.version +
+                    result.quote.finalWeeklyPaise
+                  }
+                  scenario={quote.variables}
+                  result={result}
+                />
+              )}
+            </>
           ) : (
             <EmptyState
               title="Your weekly receipt"

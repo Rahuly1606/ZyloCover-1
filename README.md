@@ -48,8 +48,8 @@ ZyloCover is a full-stack engineering prototype for a parametric weather benefit
 - Annual cap enforcement: competing events cannot overspend one worker's annual limit
 - Snapshotted policy terms: later plan edits never change an active policy's benefit
 - Settlement recovery job: resumes interrupted events after a process restart
-- Optional live weather ingestion from Open-Meteo and OpenAQ (off by default)
-- Weekly pricing preview calculator (read-only, not enrollable)
+- Scheduled weather ingestion in local Compose. See [weather configuration](docs/live-weather.md) for hosted mode.
+- Weekly Lite, Standard and Plus simulations with explicit activation, optional renewal and shared income limits
 
 ---
 
@@ -60,7 +60,7 @@ ZyloCover is a full-stack engineering prototype for a parametric weather benefit
 | Frontend | React 18, TypeScript, Vite, React Router v6, TanStack Query, Axios, React Hook Form, Zod, Tailwind CSS |
 | Backend | Node.js 22, Express, Mongoose, MongoDB transactions, Zod validation |
 | Database | MongoDB replica set (Atlas hosted or local single-node) |
-| AI service | FastAPI (Python 3.11), Uvicorn — health-only, no trained model |
+| AI service | FastAPI with an on-demand seasonal trigger model |
 | Testing | Node test runner (backend), Vitest + jsdom + Testing Library (frontend), pytest + HTTPX (AI), Playwright (E2E) |
 | Tooling | node-cron (weather scheduler), Playwright (browser journeys), Docker Compose (optional local stack) |
 
@@ -85,7 +85,7 @@ Express + Mongoose  ────────────────────
         │                                                                  │
         └──────────────────────── MongoDB replica set (one member) ───────┘
 
-FastAPI /health  ←  internal key guard only; not on the payment path
+FastAPI /health and private /advisory (optional, independent of payments)
 ```
 
 **Backend layout (`backend/src/`)**
@@ -110,7 +110,7 @@ eligibility/   Seven-rule explanation view
 payments/      Payout dashboard, transaction ledger
 weather/       Event simulator, observation history, forecast
 operator/      Audit log
-weekly/        Weekly pricing preview calculator (read-only)
+weekly/        Worker benefit calculator, activation and admin pricing
 portal/        Shared layout, home dashboard, routes
 ```
 
@@ -120,7 +120,15 @@ portal/        Shared layout, home dashboard, routes
 
 > All amounts are fictional. No real money is charged or paid at any point.
 
-### Premium estimation
+### Find a work area
+
+Search 7,330 Indian locations by name, common alias or state. Save the actual work area under **Work profile**, then use **72-hour forecast** to check upcoming conditions. [Work area coverage](docs/work-areas.md) explains the GeoNames directory, how local history is collected and when weekly plans are available.
+
+### Weekly protection
+
+Open **Benefit calculator** with a completed worker profile. Select the corresponding occupation and city, enter daily earnings, and calculate a single undiscounted week. Review limits and confirm the simulated debit. **My policies** shows the stored terms and lets you stop renewal. The admin **Weekly pricing** screen shows city exposure and pricing flags. [Weekly rules and assumptions](docs/weekly-pricing.md) describe activation, historical replay and advisory limitations.
+
+### Legacy Shift premium estimation
 
 When a worker requests a quote, the premium is calculated from four integer factors and rounded exactly once:
 
@@ -295,8 +303,10 @@ With Docker Desktop running Linux containers, Docker Compose v2 and Node.js 22.1
 
 ```powershell
 node tools/init-env.mjs
+$env:ENABLE_DEMO_SEED = 'true'  # local Compose demo only
 docker compose config --quiet
 docker compose up --build --wait
+Remove-Item Env:ENABLE_DEMO_SEED
 node tools/compose-smoke.mjs
 ```
 
@@ -306,7 +316,6 @@ Open **http://localhost:5173**. Display the generated password with:
 node --env-file=.env -p "process.env.DEMO_PASSWORD"
 ```
 
-> Container startup and seeding are not verified on this machine — no Docker engine is available. For a tested path without Docker, use the hosted MongoDB setup above or see the [native setup](DEPLOYMENT.md#native-demo-without-docker).
 
 ---
 
@@ -349,7 +358,7 @@ npm --prefix frontend run build
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r ai\requirements-dev.txt
 Push-Location ai
-& .\.venv\Scripts\python.exe -m pytest -q
+& ..\.venv\Scripts\python.exe -m pytest -q
 Pop-Location
 ```
 
@@ -389,15 +398,12 @@ See [TESTING.md](TESTING.md) for full transcripts and evidence.
 
 ## Known limitations
 
+- **Pricing uncertainty.** The replay can block unsustainable quotes. Missing or sparse archives still permit assumption-based simulations. Self-reported earnings and city readings cannot establish actual income lost.
+- **Operational limits.** The local Compose stack passed smoke checks. MongoDB leases coordinate scheduled work, but production failover and multiple simultaneous backend replicas remain unverified.
+
 - **Not a real insurance product.** All money, policies and payouts are fictional simulations. No real funds are charged or transferred.
-- **No Docker verification on this machine.** Docker is not installed; container startup and Compose networking have not been tested. The native hosted path is the verified route.
 - **Single-node replica set.** The demo uses one MongoDB member for transaction support. This is not high availability.
-- **FastAPI is health-only.** The AI service has no trained model and no prediction endpoints. The payout path has no dependency on it.
-- **Settlement recovery is per-process.** The `settlementRecovery` job runs every 30 seconds in the same Node process. It does not use distributed locking; running two backend instances against the same database is not supported.
-- **Weather ingestion is off by default.** The Open-Meteo and OpenAQ adapters exist but the scheduled writer is disabled until explicitly enabled. See [docs/live-weather.md](docs/live-weather.md).
-- **Weekly pricing is preview-only.** The weekly benefit calculator and pricing proposals cannot be activated as policies and do not write to the payout ledger.
 - **No public deployment.** The app runs on loopback only. It uses HTTP, unauthenticated local MongoDB and demo credentials — not suitable for any shared or public hosting without a full security redesign.
-- **Phases 8–11 are pending.** Advisory AI integration, full admin flows, complete browser suite and documentation alignment are not yet complete. See [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
 ---
 
@@ -410,7 +416,7 @@ See [TESTING.md](TESTING.md) for full transcripts and evidence.
 | [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) | Phase gate checklist and all architecture decisions (ADR-001 to ADR-019) |
 | [CODE0_USAGE.md](CODE0_USAGE.md) | Five planned Code0 activities: pipeline mapping, money-path review, React UI review, ingestion analysis, and "eligible but not paid" diagnostics — with exact prompts grounded in the real source code |
 | [docs/live-weather.md](docs/live-weather.md) | Open-Meteo and OpenAQ ingestion setup, IST window buffering, model vs station sources |
-| [docs/weekly-pricing.md](docs/weekly-pricing.md) | Weekly Lite/Standard/Plus plan proposals, modeled pricing and archive backtest |
+| [docs/weekly-pricing.md](docs/weekly-pricing.md) | Weekly activation, renewals, modeled pricing and archive backtest |
 
 **Screenshots from the running app:**
 [desktop landing](docs/screenshots/landing-1440.png) · [mobile landing](docs/screenshots/landing-375.png) · [active policy](docs/screenshots/worker-active-policy.png) · [operator simulation](docs/screenshots/admin-simulated-observation.png) · [rule explanation](docs/screenshots/worker-rule-explanation.png) · [paid dashboard](docs/screenshots/worker-paid-dashboard.png) · [notification](docs/screenshots/worker-notification.png)

@@ -1,3 +1,4 @@
+import { CitySelect } from '../account/CitySelect';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -13,7 +14,7 @@ const forecastSchema = z.strictObject({
   kind: z.literal('forecast'),
   provider: z.literal('open-meteo'),
   model: z.literal(true),
-  city: z.enum(cities),
+  city: z.string().min(1),
   issuedAt: z.iso.datetime(),
   hours: z
     .array(
@@ -32,6 +33,110 @@ const formatValue = (value: number | null, unit: string) =>
     ? 'Unavailable'
     : `${value.toLocaleString('en-IN', { maximumFractionDigits: 1 })} ${unit}`;
 const DAY_HOURS = 24;
+function Outlook({
+  hours,
+}: {
+  hours: z.infer<typeof forecastSchema>['hours'];
+}) {
+  const temperatures = hours.flatMap((h) =>
+    h.temperatureC == null ? [] : [h.temperatureC],
+  );
+  const rain = hours.flatMap((h) =>
+    h.precipitationMm == null ? [] : [h.precipitationMm],
+  );
+  const pm = hours.flatMap((h) => (h.pm25 == null ? [] : [h.pm25]));
+  const stats = [
+    [
+      'Peak temperature',
+      temperatures.length
+        ? formatValue(Math.max(...temperatures), '\u00b0C')
+        : 'No data',
+    ],
+    [
+      'Rain total',
+      rain.length === 24
+        ? formatValue(
+            rain.reduce((a, b) => a + b, 0),
+            'mm',
+          )
+        : 'Incomplete',
+    ],
+    [
+      'Peak PM2.5',
+      pm.length ? formatValue(Math.max(...pm), '\u00b5g/m\u00b3') : 'No data',
+    ],
+  ];
+  const high = Math.max(...temperatures),
+    low = Math.min(...temperatures);
+  const y = (v: number) => 84 - (68 * (v - low)) / Math.max(1, high - low);
+  const clock = (date: string) =>
+    new Date(date).toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  return (
+    <>
+      <div className="zc-outlook">
+        {stats.map(([label, value]) => (
+          <div key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      {temperatures.length > 1 && (
+        <figure className="zc-hour-chart">
+          <figcaption>
+            <span>Temperature trend</span>
+            <span>
+              {low.toFixed(1)} to {high.toFixed(1)} &deg;C
+            </span>
+          </figcaption>
+          <svg
+            viewBox="0 0 460 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {[16, 50, 84].map((v) => (
+              <line
+                key={v}
+                x1={0}
+                y1={v}
+                x2={460}
+                y2={v}
+                stroke="#cedfdd"
+                strokeDasharray="4 4"
+              />
+            ))}
+            {hours.map(({ temperatureC: v }, i) => {
+              const prev = hours[i - 1]?.temperatureC;
+              return v == null || prev == null ? null : (
+                <line
+                  key={i}
+                  x1={(i - 1) * 20}
+                  y1={y(prev)}
+                  x2={20 * i}
+                  y2={y(v)}
+                  stroke="#08776d"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              );
+            })}
+          </svg>
+          <div>
+            {[0, 8, 16, 23].map((i) => (
+              <span key={i}>{clock(hours[i]!.timestamp)}</span>
+            ))}
+          </div>
+        </figure>
+      )}
+    </>
+  );
+}
 
 export default function Forecast() {
   const user = useOutletContext<User>();
@@ -59,22 +164,13 @@ export default function Forecast() {
     >
       <div className="zc-forecast-controls">
         <Field label="Forecast city">
-          <select
+          <CitySelect
             value={city}
             onChange={(e) => {
-              const chosen = cities.find((name) => name === e.target.value);
-              if (chosen) {
-                setCity(chosen);
-                setPeriod(0);
-              }
+              setCity(e.target.value);
+              setPeriod(0);
             }}
-          >
-            {cities.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          />
         </Field>
         <Link className="zc-inline-link" to="/worker/conditions">
           Back to local conditions
@@ -111,6 +207,9 @@ export default function Forecast() {
               <option value={2}>Hours 49–72</option>
             </select>
           </Field>
+          <Outlook
+            hours={forecast.data.hours.slice(period * 24, (period + 1) * 24)}
+          />
           <Table
             className="zc-forecast-table"
             caption="Hourly outlook"

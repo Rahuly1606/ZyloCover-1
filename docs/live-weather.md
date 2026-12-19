@@ -2,11 +2,15 @@
 
 Provider `source: live` means the observation was acquired externally, not that it came from a station or that any real money moves. Open-Meteo rain and heat are gridded model output; its air-quality fallback is CAMS global model particulate matter. OpenAQ aggregates station PM measurements. The 72-hour forecast is advisory, uses model data and has no code path to observation ingestion or payouts. Free Open-Meteo service is for non-commercial use; attribute Open-Meteo and CAMS. Check provider terms before wider use.
 
+## Geography
+
+See [work area coverage](work-areas.md) for directory sources, actual scheduled locations and calibration. Forecasts can query a listed location even before its first scheduled observation.
+
 ## Running with the hosted database
 
 Run `npm ci --prefix backend` after updating the project. Set `WEATHER_INGEST_ENABLED=true` and `WEATHER_INGEST_LEADER=true` in the ignored root `.env` **only on a dedicated demo database and its sole writer**. `OPENAQ_API_KEY` is optional and belongs in that same private file; without a key, CAMS is used for eligible AQI windows. The forecast route is available to authenticated users independently of the polling toggle.
 
-From the project root, run `npm --prefix backend run ingest:once` with the scheduled writer stopped if you want a controlled trial. The command uses the MongoDB target in the root `.env` (or explicit shell settings); it does write events and can produce simulated payouts on enrolled demo policies. For hourly operation use `node tools/hosted.mjs backend`. The cron defaults to `10 * * * *` using `Asia/Kolkata`, with a startup run, two windows of backfill and a 30-minute lag. If multiple backend replicas run, set exactly one leader. The lock is per process, not a lease, and prevents overlapping cycles on that process only. HTTP shutdown aborts fetches and stops scheduling before the database closes.
+From the project root, run `npm --prefix backend run ingest:once` with the scheduled writer stopped if you want a controlled trial. The command uses the MongoDB target in the root `.env` (or explicit shell settings); it does write events and can produce simulated payouts on enrolled demo policies. For hourly operation use `node tools/hosted.mjs backend`. The cron defaults to `10 * * * *` using `Asia/Kolkata`, with a startup run, two windows of backfill and a 30-minute lag. If multiple backend replicas run, set exactly one leader. The scheduled writer uses a renewable 90-second MongoDB lease and an in-process overlap guard. Keep one designated leader. Local Compose enables ingestion unless explicitly disabled. Hosted Compose and native servers require explicit opt-in. HTTP shutdown aborts fetches and stops scheduling before the database closes.
 
 `created` and `duplicate` are distinct from `rejected`, `conflict` and `error`; missing inputs are `skipped`. A retry using revised model data or a different provider may return a conflict for a canonical window. It does not overwrite evidence or authorize a second payout. Credentials, raw request bodies and provider URLs are not printed by the job.
 

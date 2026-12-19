@@ -1,3 +1,8 @@
+import { User } from '../models/User.js';
+import { monitoredAreas } from './workAreas.js';
+import { Policy, policyDTO } from '../models/Policy.js';
+
+import { expireOwnIfDue } from './policies.js';
 import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import { CITIES } from '../domain/cities.js';
@@ -18,7 +23,7 @@ import { transaction } from '../utils/transaction.js';
 import { OCCUPATION_NAMES, TERM_WEEKS, WATCH_OCCUPATION } from '../validation/pricing.js';
 import { istDay } from '../weather/windows.js';
 import { appendAudit } from './audit.js';
-import { allow, missing, page } from './plans.js';
+import { allow, missing, page, needProfile } from './plans.js';
 import { buildPricingBacktest, loadPricingHistory, risksForPlan } from './pricingHistory.js';
 import { calculateWeeklyQuote } from './pricingService.js';
 
@@ -175,19 +180,35 @@ async function previewContext(actor, input) {
   return { plan: weeklyPlanDTO(plan), settings, history, options };
 }
 
-const forPlan = (plan, settings, history, options, month) =>
-  calculateWeeklyQuote({
+export function screenedQuote(plan, settings, history, options, month) {
+  const inputs = {
     ...options,
     plan,
     settings,
     month,
     riskByPeril: risksForPlan(plan, options.city, settings, history),
-  });
+  };
+  const quote = calculateWeeklyQuote(inputs);
+  const stress = buildPricingBacktest({ ...inputs, history });
+  const replayLossRatio =
+    stress.available && stress.totalPremiumPaise > 0
+      ? stress.totalPaidPaise / stress.totalPremiumPaise
+      : null;
+  return {
+    ...quote,
+    needsCalibration:
+      !CITIES.includes(options.city) &&
+      quote.perils.some((p) => p.type !== 'aqi' && p.source === 'assumption'),
+    incomeCapBps: settings.incomeCapBps,
+    replayLossRatio,
+    underpriced: quote.underpriced || replayLossRatio > 1,
+  };
+}
 
 export async function priceQuote(actor, input) {
   const { plan, settings, history, options } = await previewContext(actor, input);
   const month = currentMonth();
-  const quote = forPlan(plan, settings, history, options, month);
+  const quote = screenedQuote(plan, settings, history, options, month);
   let suggestion = null;
   if (quote.affordabilityWarning) {
     // Sorted stable tie-break; this streams only when the worker entered earnings
@@ -201,7 +222,7 @@ export async function priceQuote(actor, input) {
       .lean()
       .cursor();
     for await (const other of alternatives) {
-      const price = forPlan(other, settings, history, options, month).finalWeeklyPaise;
+      const price = screenedQuote(other, settings, history, options, month).finalWeeklyPaise;
       if (price < quote.finalWeeklyPaise && (!suggestion || price < suggestion.finalWeeklyPaise))
         suggestion = { planId: String(other._id), planName: other.name, finalWeeklyPaise: price };
     }
@@ -229,15 +250,20 @@ export async function lossRatioWatch(actor, query) {
     query,
     weeklyPlanDTO,
   );
+  // Bound history reads and replay CPU even with thousands of active work areas.
+  const monitored = await monitoredAreas();
+  const areaPage = query.areaPage ?? 1;
+  const areaPages = Math.ceil(monitored.length / 8);
+  const locations = monitored.slice((areaPage - 1) * 8, areaPage * 8);
   const [settings, histories] = await Promise.all([
     loadWeeklyPricingSettings({ allowMissing: true }),
-    Promise.all(CITIES.map(loadPricingHistory)),
+    Promise.all(locations.map(loadPricingHistory)),
   ]);
   const month = currentMonth();
   const rows = settings
     ? plans.flatMap((plan) =>
-        CITIES.map((city, i) => {
-          const quote = forPlan(
+        locations.map((city, i) => {
+          const quote = screenedQuote(
             plan,
             settings,
             histories[i],
@@ -252,6 +278,7 @@ export async function lossRatioWatch(actor, query) {
             expectedWeeklyLossPaise: quote.expectedWeeklyLossPaise,
             expectedLossRatio: quote.expectedLossRatio,
             underpriced: quote.underpriced,
+            replayLossRatio: quote.replayLossRatio,
             assumptionPerils: quote.perils
               .filter(({ source }) => source === 'assumption')
               .map(({ type }) => type),
@@ -260,7 +287,7 @@ export async function lossRatioWatch(actor, query) {
         }),
       )
     : [];
-  const calibration = CITIES.map((city, i) => {
+  const calibration = locations.map((city, i) => {
     const h = histories[i];
     return {
       city,
@@ -271,7 +298,268 @@ export async function lossRatioWatch(actor, query) {
     };
   });
   return {
-    data: { rows, calibration, month, occupation: WATCH_OCCUPATION, mode: 'preview', notice },
+    data: {
+      rows,
+      calibration,
+      areaPage,
+      areaPages,
+      month,
+      occupation: WATCH_OCCUPATION,
+      mode: 'preview',
+      notice,
+    },
     meta,
   };
+}
+
+// Each policy is a single, explicitly purchased week. Keep premium debits
+// separate from the immutable payout-credit ledger.
+export const PremiumDebit = mongoose.model(
+  'PremiumDebit',
+  new mongoose.Schema(
+    {
+      policyId: { type: mongoose.Schema.Types.ObjectId, required: true },
+      weekStart: { type: Date, required: true },
+      ownerId: { type: mongoose.Schema.Types.ObjectId, required: true },
+      amountPaise: { type: Number, min: 1, required: true, validate: Number.isSafeInteger },
+    },
+    { timestamps: true },
+  ).index({ policyId: 1, weekStart: 1 }, { unique: true }),
+);
+export async function activateWeek(
+  actor,
+  { version, acceptedPaise, renewWeekly = false, ...input },
+) {
+  const profile = needProfile(actor);
+  const occupation = {
+    delivery: 'two_wheeler_delivery',
+    courier: 'cycle_courier',
+    other: 'four_wheeler_cab',
+  }[profile.occupation];
+  if (
+    profile.city !== input.city ||
+    occupation !== input.occupation ||
+    input.termWeeks !== 1 ||
+    input.claimFreeWeeks ||
+    !input.declaredDailyEarningsPaise
+  )
+    throw new ApiError(
+      409,
+      'PROFILE_MISMATCH',
+      'Use your profile city and matching occupation, daily earnings and one week without discounts.',
+    );
+  const { plan, quote: q } = await priceQuote(actor, input);
+  if (
+    version !== plan.version ||
+    acceptedPaise !== q.finalWeeklyPaise ||
+    q.needsCalibration ||
+    q.underpriced ||
+    !q.effectiveDailyPaise ||
+    q.incomeCapBps > 7000 ||
+    !plan.firstWaitHours
+  )
+    throw new ApiError(
+      409,
+      'QUOTE_INVALID',
+      'Recalculate the quote. Coverage requires a positive wait, benefit and a premium meeting the target loss ratio.',
+    );
+  await expireOwnIfDue(actor, new Date());
+  try {
+    return await transaction(async (session) => {
+      const now = new Date();
+      if (
+        q.month !== currentMonth(+now) ||
+        !(await WeeklyPlan.exists({ _id: plan.id, version, active: true }).session(session))
+      )
+        throw new ApiError(409, 'STALE', 'Recalculate this quote.');
+      const terms = {
+        weekly: pickWeeklyTerms(plan),
+        dailyBenefitPaise: q.effectiveDailyPaise,
+        perEventLimitPaise: Math.min(q.effectiveDailyPaise, plan.weeklyLimitPaise),
+        annualLimitPaise: plan.annualLimitPaise,
+        waitingHours: plan.firstWaitHours,
+        termDays: 7,
+        coveredTypes: q.perils.map((p) => p.type),
+        excludedOccupations: [],
+        incomePaise: input.declaredDailyEarningsPaise,
+        incomeCapBps: q.incomeCapBps,
+        expectedLossPaise: q.expectedWeeklyLossPaise,
+        targetBps: q.targetLossRatioBps,
+        sources: Object.fromEntries(q.perils.map((p) => [p.type, p.source])),
+      };
+      const policy = await new Policy({
+        ownerId: actor._id,
+        planId: plan.id,
+        status: 'ACTIVE',
+        renewWeekly,
+        coverageCity: profile.city,
+        occupation: profile.occupation,
+        startsAt: now,
+        endsAt: new Date(+now + 7 * 86400000),
+        snapshot: { name: plan.name, version, terms },
+        premium: {
+          basePremiumPaise: acceptedPaise,
+          premiumPaise: acceptedPaise,
+          occupationPercent: 100,
+          cityPercent: 100,
+          tierPercent: 100,
+        },
+      }).save({ session });
+      await new PremiumDebit({
+        ownerId: actor._id,
+        policyId: policy._id,
+        weekStart: now,
+        amountPaise: acceptedPaise,
+      }).save({ session });
+      await appendAudit(
+        {
+          actorId: actor._id,
+          entityType: 'policy',
+          entityId: String(policy._id),
+          action: 'policy.weekly_activated',
+          details: { version, renewWeekly, simulatedDebitPaise: acceptedPaise },
+        },
+        session,
+      );
+      return policyDTO(policy);
+    });
+  } catch (error) {
+    if (error.code === 11000)
+      throw new ApiError(409, 'ACTIVE_POLICY_EXISTS', 'An active policy already exists.');
+    throw error;
+  }
+}
+
+export async function exposure() {
+  return Policy.aggregate([
+    { $match: { status: 'ACTIVE', endsAt: { $gt: new Date() } } },
+    {
+      $group: {
+        _id: '$coverageCity',
+        workers: { $sum: 1 },
+        maxEventPaise: {
+          $sum: {
+            $max: [
+              0,
+              {
+                $min: [
+                  '$snapshot.terms.perEventLimitPaise',
+                  {
+                    $subtract: [
+                      '$snapshot.terms.annualLimitPaise',
+                      { $add: ['$paidPaise', '$reservedPaise'] },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        reservedPaise: { $sum: '$reservedPaise' },
+      },
+    },
+  ]);
+}
+
+const week = 7 * 86400000;
+export async function stopRenewal(actor, id) {
+  allow(actor, 'worker');
+  return transaction(async (session) => {
+    const p = await Policy.findOneAndUpdate(
+      { _id: id, ownerId: actor._id, status: 'ACTIVE', renewWeekly: true },
+      { $set: { renewWeekly: false } },
+      { session, returnDocument: 'after' },
+    );
+    if (!p) throw missing('Renewing policy');
+    await appendAudit(
+      {
+        actorId: actor._id,
+        entityType: 'policy',
+        entityId: String(id),
+        action: 'policy.renewal_stopped',
+        details: {},
+      },
+      session,
+    );
+    return policyDTO(p);
+  });
+}
+
+// Confirm the next week before the current term closes. Never backdate a missed purchase.
+export async function renewDueWeeks(now = new Date()) {
+  const due = Policy.find({
+    status: 'ACTIVE',
+    renewWeekly: true,
+    endsAt: { $gt: now, $lte: new Date(+now + 300000) },
+  })
+    .lean()
+    .cursor();
+  for await (const p of due) {
+    const terms = p.snapshot.terms;
+    const actor = await User.findOne({ _id: p.ownerId, role: 'worker', disabled: false }).lean();
+    const plan = await WeeklyPlan.findOne({
+      _id: p.planId,
+      version: p.snapshot.version,
+      active: true,
+    }).lean();
+    let eligible = false;
+    if (
+      plan &&
+      actor?.profile?.city === p.coverageCity &&
+      actor.profile.occupation === p.occupation &&
+      +p.endsAt - +p.startsAt < 52 * week
+    ) {
+      const q = screenedQuote(
+        weeklyPlanDTO(plan),
+        await loadWeeklyPricingSettings(),
+        await loadPricingHistory(p.coverageCity),
+        {
+          city: p.coverageCity,
+          occupation: {
+            delivery: 'two_wheeler_delivery',
+            courier: 'cycle_courier',
+            other: 'four_wheeler_cab',
+          }[p.occupation],
+          declaredDailyEarningsPaise: terms.incomePaise,
+        },
+        currentMonth(+p.endsAt),
+      );
+      eligible =
+        !q.needsCalibration &&
+        !q.underpriced &&
+        q.finalWeeklyPaise === p.premium.premiumPaise &&
+        q.incomeCapBps === terms.incomeCapBps &&
+        q.effectiveDailyPaise === terms.dailyBenefitPaise;
+    }
+    await transaction(async (session) => {
+      const next = new Date(+p.endsAt + week);
+      const changed = await Policy.updateOne(
+        { _id: p._id, endsAt: p.endsAt, status: 'ACTIVE', renewWeekly: true },
+        {
+          $set: eligible
+            ? { endsAt: next, renewWeekly: +next - +p.startsAt < 52 * week }
+            : { renewWeekly: false },
+        },
+        { session },
+      );
+      if (!changed.modifiedCount) return;
+      if (eligible)
+        await new PremiumDebit({
+          ownerId: p.ownerId,
+          policyId: p._id,
+          weekStart: p.endsAt,
+          amountPaise: p.premium.premiumPaise,
+        }).save({ session });
+      await appendAudit(
+        {
+          actorId: null,
+          entityType: 'policy',
+          entityId: String(p._id),
+          action: eligible ? 'policy.weekly_renewed' : 'policy.renewal_stopped',
+          details: { weekStart: p.endsAt },
+        },
+        session,
+      );
+    });
+  }
 }

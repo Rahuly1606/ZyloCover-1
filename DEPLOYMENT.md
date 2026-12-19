@@ -42,7 +42,7 @@ Open three PowerShell terminals in the project root. Run the backend in one and 
 node tools/hosted.mjs backend
 ```
 
-Run the optional AI service in the next. It is currently health-only; payout rules work without it.
+Run the optional AI service in the next. The private advisory endpoint fits a trigger model on demand. Payout rules continue to work offline.
 
 ```powershell
 node tools/hosted.mjs ai
@@ -186,3 +186,12 @@ To exercise the same browser journey with FastAPI running, leave `AI_OFFLINE` un
 ## Before any shared hosting
 
 No shared or public deployment has been performed. This Compose setup intentionally has a private, unauthenticated single-node demo database, HTTP on loopback, and disposable test credentials. It is not an HA or production security design. Do not publish these ports, disable origin checks, or switch on demo seeding against another environment. A separate hosting design would need authenticated private database access, managed secrets, TLS and Secure cookies, backups and restoration tests, operational monitoring, data-retention decisions and replacement of all demo credentials. It would remain a simulation, not a payment service.
+
+
+## Release boundary
+
+Local Compose runs a loopback HTTP demo and initializes a single-member replica set. When testing with a hosted-mode environment file, set `ENABLE_DEMO_SEED=true` for the local Compose invocation only. Use a separate project name and a free port 5173. Do not deploy the demo Compose file to a public host.
+
+Production startup rejects a local MongoDB target, enabled demo seeding, HTTP browser origins, HTTP remote AI endpoints and reuse of the JWT secret as the internal key. These checks cannot validate a gateway or deployment. Before rollout, verify the hosted database, restore procedures, TLS termination, cookie handling, secret rotation, monitoring and load/failover behavior in the intended environment. Use an isolated database for testing. Never commit credentials.
+
+Scheduled settlement recovery, renewals and weather ingestion use MongoDB job leases renewed every 30 seconds. Expired locks become reclaimable after 90 seconds. A stalled process can overlap its successor, so retain transactional checks and unique indexes. Test network partitions and process loss before scaling. The single-node local replica set provides no host redundancy.

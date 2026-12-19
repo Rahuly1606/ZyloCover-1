@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cities, type Profile } from '../account/session';
+import { type Profile } from '../account/session';
 import { eventTypes, type EventType } from '../cover/domain';
 
 export type ReadingUnit = 'mm' | 'C' | 'CPCB_AQI';
@@ -122,7 +122,7 @@ export function makeDraft(key: keyof typeof scenarios): Draft {
 }
 const validReading = z.strictObject({
   type: z.enum(eventTypes),
-  city: z.enum(cities),
+  city: z.string().min(1),
   value: z.number().finite(),
   unit: z.enum(['mm', 'C', 'CPCB_AQI']),
   durationHours: z.number().int().positive(),

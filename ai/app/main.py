@@ -2,7 +2,9 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from .security import require_internal_key
+from .advisory import Sample, predict
 from pydantic import BaseModel
 
 from .security import load_internal_key
@@ -32,6 +34,10 @@ def create_app() -> FastAPI:
     async def health() -> Health:
         # A running HTTP process is not evidence of a trained model.
         return Health()
+
+    @application.post("/advisory", dependencies=[Depends(require_internal_key)])
+    def advisory(sample: Sample):
+        return predict(sample)
 
     return application
 

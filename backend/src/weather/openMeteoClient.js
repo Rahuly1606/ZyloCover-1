@@ -43,14 +43,15 @@ function representsCity(result, city, index) {
   return Math.abs(lat - result.latitude) <= 2 && Math.abs(lon - result.longitude) <= 2;
 }
 
-export function parseOpenMeteoBatch(payload, fields) {
-  if (!Array.isArray(payload) || payload.length !== CITIES.length) {
+export function parseOpenMeteoBatch(payload, fields, locations = CITIES) {
+  if (locations.length === 1 && !Array.isArray(payload)) payload = [payload];
+  if (!Array.isArray(payload) || payload.length !== locations.length) {
     // Without one response slot per request index there is no reliable match,
     // including because location_id=0 is often omitted.
     throw new ProviderError('INVALID_RESPONSE');
   }
   const cities = new Map();
-  for (const [i, city] of CITIES.entries()) {
+  for (const [i, city] of locations.entries()) {
     const result = payload[i];
     if (
       !representsCity(result, city, i) ||
@@ -94,10 +95,11 @@ export function parseOpenMeteoBatch(payload, fields) {
 // as the second argument. Unit, timezone, locations, fields and hosts are fixed.
 export function createOpenMeteoClient(request) {
   async function get(endpoint, fields, params = {}, options = {}) {
+    const locations = options.locations ?? CITIES;
     const url = new URL(endpoint);
     const query = url.searchParams;
-    query.set('latitude', CITIES.map((city) => CITY_COORDS[city].lat).join(','));
-    query.set('longitude', CITIES.map((city) => CITY_COORDS[city].lon).join(','));
+    query.set('latitude', locations.map((city) => CITY_COORDS[city].lat).join(','));
+    query.set('longitude', locations.map((city) => CITY_COORDS[city].lon).join(','));
     query.set('hourly', fields.join(','));
     query.set('timezone', 'UTC');
     query.set('timeformat', 'iso8601');
@@ -117,7 +119,7 @@ export function createOpenMeteoClient(request) {
       query.set('forecast_days', '1');
     }
     const parsed = await request(url, { signal: options.signal ?? params.signal });
-    return parseOpenMeteoBatch(parsed, fields);
+    return parseOpenMeteoBatch(parsed, fields, locations);
   }
   return Object.freeze({
     weather: (params, options) => get(WEATHER, WEATHER_FIELDS, params, options),

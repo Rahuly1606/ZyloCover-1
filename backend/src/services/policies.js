@@ -36,7 +36,7 @@ export async function draftPolicy(actor, planId) {
     return policyDTO(p);
   });
 }
-async function expireOwnIfDue(actor, now) {
+export async function expireOwnIfDue(actor, now) {
   // Only one ACTIVE slot exists. Release any elapsed one and record its expiry
   // in a separate committed transaction before reusing the unique-index key.
   const scope = { ownerId: actor._id, status: 'ACTIVE', endsAt: { $lte: now } };
@@ -127,6 +127,7 @@ export async function cancelPolicy(actor, id) {
       throw new ApiError(409, 'NOT_ACTIVE', 'Only current active coverage can be cancelled.');
     p.cancelledAt = now;
     p.status = 'CANCELLED';
+    if (p.renewWeekly) p.renewWeekly = false;
     await p.save({ session });
     await record(p._id, actor._id, 'policy.cancelled', { effectiveAt: now }, session);
     return policyDTO(p);

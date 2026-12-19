@@ -33,12 +33,27 @@ export function readConfig(env = process.env) {
     throw new Error(`Invalid environment fields: ${fields.join(', ')}`);
   }
   const v = parsed.data;
+  const mongoTarget = readMongoTarget(env);
+  if (v.NODE_ENV === 'production') {
+    const unsafe = [];
+    if (mongoTarget.local) unsafe.push('MONGO_URI');
+    if (v.CORS_ORIGINS.some((origin) => !origin.startsWith('https://')))
+      unsafe.push('CORS_ORIGINS');
+    if (v.JWT_SECRET === v.AI_INTERNAL_KEY) unsafe.push('AI_INTERNAL_KEY');
+    if (env.ENABLE_DEMO_SEED === 'true') unsafe.push('ENABLE_DEMO_SEED');
+    if (
+      !v.AI_URL.startsWith('https://') &&
+      !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(v.AI_URL).hostname)
+    )
+      unsafe.push('AI_URL');
+    if (unsafe.length) throw new Error('Invalid environment fields: ' + unsafe.join(', '));
+  }
   return Object.freeze({
     nodeEnv: v.NODE_ENV,
     port: v.PORT,
     bindHost: v.BIND_HOST,
     mongoUri: v.MONGO_URI, // retained for callers that inject a named local fixture URI
-    mongoTarget: readMongoTarget(env),
+    mongoTarget,
     jwtSecret: v.JWT_SECRET,
     aiInternalKey: v.AI_INTERNAL_KEY,
     aiUrl: v.AI_URL,

@@ -1,5 +1,5 @@
+import { isWorkArea } from '../domain/cities.js';
 import mongoose from 'mongoose';
-import { CITIES } from '../domain/cities.js';
 import { DAY_MS, istDayStart } from '../weather/windows.js';
 
 const { Schema } = mongoose;
@@ -48,7 +48,7 @@ const source = new Schema(
 );
 const schema = new Schema(
   {
-    city: { type: String, enum: CITIES, required: true, unique: true },
+    city: { type: String, validate: isWorkArea, required: true, unique: true },
     calibratedAt: { type: Date, required: true },
     years: { ...count, min: 5, max: 10 },
     from: day,
