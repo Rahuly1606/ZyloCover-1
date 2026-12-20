@@ -55,6 +55,12 @@ test('weekly activation, settlement, cap contention, replay and portfolio exposu
     [200, 409],
     JSON.stringify(results.map((r) => r.body)),
   );
+  const summary = (await agent.get('/api/v1/overview').expect(200)).body.data;
+  assert.equal(summary.coverage.dailyRemainingPaise, 35000);
+  assert.ok(summary.coverage.ready > summary.now);
+  await agent.get('/api/v1/admin/operations').expect(403);
+  await admin.agent.get('/api/v1/overview').expect(403);
+  assert.equal((await admin.agent.get('/api/v1/admin/operations').expect(200)).body.data.active, 1);
   const p = await Policy.findOne().lean();
   assert.equal(await Policy.db.collection('premiumdebits').countDocuments(), 1);
   assert.equal(p.snapshot.terms.dailyBenefitPaise, 35000);

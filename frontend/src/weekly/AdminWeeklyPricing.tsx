@@ -545,6 +545,7 @@ const sections = [
   'Pricing preview',
 ] as const;
 export default function AdminWeeklyPricing() {
+  const [affected, setAffected] = useState<string[]>([]);
   const exposure = useQuery({
     queryKey: [...weeklyKey, 'exposure'],
     queryFn: () =>
@@ -581,12 +582,44 @@ export default function AdminWeeklyPricing() {
         ) : exposure.data?.length === 0 ? (
           <p>No active policies.</p>
         ) : (
-          exposure.data?.map((row) => (
-            <p key={row._id}>
-              {row._id}: {row.workers} workers / {asInr(row.maxEventPaise)}{' '}
-              maximum / {asInr(row.reservedPaise)} reserved
+          <fieldset>
+            <legend>Simultaneous event scenario</legend>
+            <p>
+              Select cities for a single event per active policy. This ceiling
+              is not a reserve estimate.
             </p>
-          ))
+            {exposure.data?.map((row) => (
+              <p key={row._id}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={affected.includes(row._id)}
+                    onChange={(e) =>
+                      setAffected(
+                        e.target.checked
+                          ? [...affected, row._id]
+                          : affected.filter((c) => c !== row._id),
+                      )
+                    }
+                  />{' '}
+                  {row._id}: {row.workers} workers / {asInr(row.maxEventPaise)}{' '}
+                  maximum / {asInr(row.reservedPaise)} reserved
+                </label>
+              </p>
+            ))}
+            {exposure.isPending ? (
+              <p role="status">Loading exposure…</p>
+            ) : (
+              <output>
+                Combined ceiling ·{' '}
+                {asInr(
+                  (exposure.data ?? [])
+                    .filter((r) => affected.includes(r._id))
+                    .reduce((sum, r) => sum + r.maxEventPaise, 0),
+                )}
+              </output>
+            )}
+          </fieldset>
         )}
       </Card>
       <nav className="zc-week-nav" aria-label="Weekly pricing sections">

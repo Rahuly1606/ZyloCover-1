@@ -68,6 +68,7 @@ test('hosted seed is an exact, pre-I/O opt-in; mixed seed lists never get a loca
 
 test('opt-in seed preserves four identities and refuses an address collision', async () => {
   const rs = await MongoMemoryReplSet.create({
+    instanceOpts: [{ launchTimeout: 60_000 }],
     binary: { version: process.env.MONGOMS_VERSION || '7.0.24' },
     replSet: { count: 1 },
   });

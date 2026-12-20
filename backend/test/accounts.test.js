@@ -25,6 +25,31 @@ after(async () => {
   await fx?.close();
 });
 const cookie = (r) => r.headers['set-cookie'][0].split(';')[0];
+test('changing a password requires current credentials and revokes the old cookie', async () => {
+  const payload = credentials();
+  const old = cookie(
+    await request(fx.app)
+      .post(path + '/auth/register')
+      .send(payload)
+      .expect(201),
+  );
+  const replacement = randomPassword();
+  const change = (current) =>
+    request(fx.app)
+      .post(path + '/auth/password')
+      .set('Cookie', old)
+      .send({ current, replacement });
+  await change('incorrect').expect(403);
+  await change(payload.password).expect(200);
+  await request(fx.app)
+    .get(path + '/me')
+    .set('Cookie', old)
+    .expect(401);
+  await request(fx.app)
+    .post(path + '/auth/login')
+    .send({ email: payload.email, password: replacement })
+    .expect(200);
+});
 const publicKeys = ['disabled', 'displayName', 'email', 'id', 'profile', 'role'].sort();
 
 test('registration canonicalizes email, hashes password, returns only a public worker and HttpOnly strict cookie', async () => {

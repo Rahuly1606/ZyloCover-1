@@ -37,6 +37,9 @@ export default function ProfilePage() {
   });
   return (
     <div className="zc-panel-body">
+      {!user.profile && (
+        <p className="zc-kicker">Account created · Next, set your work area</p>
+      )}
       <h1>{user.profile ? 'Work profile' : 'Complete your work profile'}</h1>
       <p className="zc-lead">
         Set the city and type of work you want to use in this simulation. Use a

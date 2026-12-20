@@ -348,6 +348,13 @@ describe('advisory forecast', () => {
     expect(within(outlook).getAllByText('Temperature: 34.5 °C')).toHaveLength(
       24,
     );
+    fireEvent.click(screen.getByText('Plan a shift'));
+    choose('First forecast reading (IST)', '68');
+    choose('Shift length', '12');
+    expect(screen.getByLabelText('First forecast reading (IST)')).toHaveValue(
+      '60',
+    );
+    expect(screen.getByText(/Rain total · Incomplete/)).toBeVisible();
     choose('Forecast period', '2');
     const lastThird = within(outlook).getAllByRole('rowheader');
     expect(lastThird[0]?.firstElementChild).toHaveAttribute(

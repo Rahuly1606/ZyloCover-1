@@ -284,13 +284,7 @@ function History({ data }: { data: Backtest }) {
   );
 }
 
-function Activation({
-  result,
-  scenario,
-}: {
-  result: Quote;
-  scenario: Scenario;
-}) {
+function RiskCheck({ scenario }: { scenario: Scenario }) {
   const advisory = useMutation({
     mutationFn: () =>
       api<{
@@ -299,11 +293,150 @@ function Activation({
         through: string;
         brier: number;
         baseline: number;
+        validDays: number;
       }>('/pricing/advisory', {
         method: 'POST',
         data: { city: scenario.city, planId: scenario.planId },
       }),
   });
+  return (
+    <>
+      <Button
+        type="button"
+        variant="quiet"
+        disabled={advisory.isPending}
+        onClick={() => advisory.mutate()}
+      >
+        Estimate seasonal trigger risk
+      </Button>
+      {advisory.isError || advisory.data?.state === 'offline' ? (
+        <p>Advisory offline. Pricing is independent.</p>
+      ) : advisory.data?.state === 'insufficient' ? (
+        <p>Insufficient complete archive days.</p>
+      ) : advisory.data?.state === 'fitted' ? (
+        <p>
+          Estimated daily trigger probability this month:{' '}
+          {percent(advisory.data.probability)} using data through{' '}
+          {advisory.data.through}. Holdout Brier score{' '}
+          {advisory.data.brier.toFixed(4)} vs constant baseline{' '}
+          {advisory.data.baseline.toFixed(4)} (lower is better). Advisory only.{' '}
+          {advisory.data.validDays} complete days.
+          <strong>
+            {advisory.data.brier < advisory.data.baseline
+              ? ' Seasonal estimates improved on the baseline.'
+              : ' No improvement over the baseline. Treat this estimate cautiously.'}
+          </strong>
+        </p>
+      ) : null}
+    </>
+  );
+}
+function CompareQuotes({
+  scenario,
+  plans,
+  choose,
+}: {
+  scenario: Scenario;
+  plans: Catalog['plans'];
+  choose: (id: string) => void;
+}) {
+  const comparison = useMutation({
+    gcTime: 0,
+    mutationFn: async () => {
+      const results: Quote[] = [];
+      for (const p of plans) {
+        const row = await weeklyApi(quoteSchema, '/pricing/quote', {
+          method: 'POST',
+          data: { ...scenario, planId: p.id, termWeeks: 1, claimFreeWeeks: 0 },
+        });
+        if (row.plan.id !== p.id || row.plan.version !== p.version)
+          throw new Error(
+            'Plans changed. Refresh the catalogue before comparing.',
+          );
+        results.push(row);
+      }
+      return results.sort(
+        (a, b) =>
+          b.quote.effectiveDailyPaise - a.quote.effectiveDailyPaise ||
+          a.quote.finalWeeklyPaise - b.quote.finalWeeklyPaise,
+      );
+    },
+  });
+  const best =
+    scenario.declaredWeeklyEarningsPaise && scenario.declaredDailyEarningsPaise
+      ? comparison.data?.find(
+          ({ quote: q }) =>
+            !q.underpriced && !q.needsCalibration && !q.affordabilityWarning,
+        )
+      : undefined;
+  return (
+    <section className="zc-evidence" aria-label="Personalized comparison">
+      <Button
+        variant="secondary"
+        disabled={comparison.isPending}
+        onClick={() => comparison.mutate()}
+      >
+        {comparison.isPending
+          ? 'Comparing plans…'
+          : 'Compare single-week prices'}
+      </Button>
+      {comparison.isError && <p role="alert">{errorText(comparison.error)}</p>}
+      {comparison.data && (
+        <>
+          <p>
+            One week with no discounts using the same work area and earnings.
+            Check waiting periods, exclusions and assumptions before activation.
+          </p>
+          <p role="status">
+            {best
+              ? best.plan.name +
+                ' has the highest daily benefit among quotes within the affordability and pricing checks. Lower premiums break ties.'
+              : !scenario.declaredWeeklyEarningsPaise ||
+                  !scenario.declaredDailyEarningsPaise
+                ? 'Enter both daily and weekly earnings to rank affordable plans.'
+                : 'No option passed all comparison checks.'}
+          </p>
+          {comparison.data.map(({ plan: p, quote: q }) => (
+            <div key={p.id}>
+              <h3>{p.name}</h3>
+              <p>
+                {asInr(q.finalWeeklyPaise)} per week ·{' '}
+                {asInr(q.effectiveDailyPaise)} daily benefit ·{' '}
+                {p.firstWaitHours}h wait
+              </p>
+              <p>
+                {q.needsCalibration ? 'Local history required. ' : ''}
+                {q.underpriced ? 'Pricing review required. ' : ''}
+                {q.affordabilityWarning
+                  ? 'Above affordability threshold. '
+                  : ''}
+                {q.perils.some((x) => x.source === 'assumption')
+                  ? 'Uses estimated frequencies.'
+                  : ''}
+              </p>
+              {p.id !== scenario.planId && (
+                <Button variant="quiet" onClick={() => choose(p.id)}>
+                  Select {p.name} for a new quote
+                </Button>
+              )}
+            </div>
+          ))}
+          <p>
+            Selection keeps your form settings. Recalculate to see the final
+            terms.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+function Activation({
+  result,
+  scenario,
+}: {
+  result: Quote;
+  scenario: Scenario;
+}) {
   const [renewWeekly, setRenewWeekly] = useState(false);
   const activate = useMutation({
     mutationFn: () =>
@@ -344,27 +477,19 @@ function Activation({
         after the wait qualify. Continuous renewals carry the original wait
         forward.
       </p>
-      <Button
-        type="button"
-        variant="quiet"
-        disabled={advisory.isPending}
-        onClick={() => advisory.mutate()}
-      >
-        Estimate seasonal trigger risk
-      </Button>
-      {advisory.isError || advisory.data?.state === 'offline' ? (
-        <p>Advisory offline. Pricing is independent.</p>
-      ) : advisory.data?.state === 'insufficient' ? (
-        <p>Insufficient complete archive days.</p>
-      ) : advisory.data?.state === 'fitted' ? (
-        <p>
-          Estimated daily trigger probability this month:{' '}
-          {percent(advisory.data.probability)} using data through{' '}
-          {advisory.data.through}. Holdout Brier score{' '}
-          {advisory.data.brier.toFixed(4)} vs constant baseline{' '}
-          {advisory.data.baseline.toFixed(4)} (lower is better). Advisory only.
+      {scenario.declaredDailyEarningsPaise && (
+        <p className="zc-week-note">
+          Daily earnings above this benefit ·{' '}
+          {asInr(
+            Math.max(
+              0,
+              scenario.declaredDailyEarningsPaise -
+                result.quote.effectiveDailyPaise,
+            ),
+          )}
+          . A lower tier or a remaining limit can reduce the payout further.
         </p>
-      ) : null}
+      )}
       {result.quote.needsCalibration && (
         <p className="zc-week-warning">
           Local weather history is still needed. This comparison uses the
@@ -645,6 +770,16 @@ function QuoteWorkbench({
           ) : result ? (
             <>
               <QuoteReceipt result={result} choosePlan={choose} />
+              {quote.variables && (
+                <div key={JSON.stringify(quote.variables)}>
+                  <RiskCheck scenario={quote.variables} />
+                  <CompareQuotes
+                    scenario={quote.variables}
+                    plans={plans}
+                    choose={choose}
+                  />
+                </div>
+              )}
               {city && quote.variables && (
                 <Activation
                   key={

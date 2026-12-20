@@ -38,15 +38,12 @@ export const weeklyTerms = z
 
 // A delayed observation must fit every rolling window it would enter,
 // including windows ending at payments already reserved for later events.
-export function weeklyCalculation(policy, decision, event, history) {
+export function weeklyBalances(policy, at, history, annualAvailable, peril = null) {
   const t = policy.snapshot.terms,
     daily = t.dailyBenefitPaise;
-  const band = lookupTier(t.weekly, event.type, event.value);
-  if (!band || decision.outcome !== 'ELIGIBLE') throw new Error('Missing eligible weekly tier');
-  const at = +event.windowEnd - 1;
   const sameDay = history.filter((p) => istDay(+p.weeklyAt) === istDay(at));
   const sum = (rows) => rows.reduce((n, p) => n + p.amountPaise, 0);
-  const dailyRemainingPaise = sameDay.some((p) => p.weeklyPeril === event.type)
+  const dailyRemainingPaise = sameDay.some((p) => p.weeklyPeril === peril)
     ? 0
     : Math.max(0, daily - sum(sameDay));
   const week = 7 * 86400000;
@@ -57,7 +54,7 @@ export function weeklyCalculation(policy, decision, event, history) {
     ),
   );
   const weeklyRemainingPaise = Math.max(0, t.weekly.weeklyLimitPaise - usedInWeek);
-  let annualRemainingPaise = decision.annualRemainingPaise;
+  let annualRemainingPaise = annualAvailable;
   for (const end of [
     at,
     ...new Set(
@@ -74,6 +71,22 @@ export function weeklyCalculation(policy, decision, event, history) {
     );
     annualRemainingPaise = Math.max(0, Math.min(annualRemainingPaise, windowCap - used));
   }
+
+  return { dailyRemainingPaise, weeklyRemainingPaise, annualRemainingPaise };
+}
+export function weeklyCalculation(policy, decision, event, history) {
+  const t = policy.snapshot.terms,
+    daily = t.dailyBenefitPaise;
+  const band = lookupTier(t.weekly, event.type, event.value);
+  if (!band || decision.outcome !== 'ELIGIBLE') throw new Error('Missing eligible weekly tier');
+  const at = +event.windowEnd - 1;
+  const { dailyRemainingPaise, weeklyRemainingPaise, annualRemainingPaise } = weeklyBalances(
+    policy,
+    at,
+    history,
+    decision.annualRemainingPaise,
+    event.type,
+  );
   const uncappedPaise = scaledBenefit(daily, band.multiplierBps);
   const amountPaise = Math.min(
     uncappedPaise,

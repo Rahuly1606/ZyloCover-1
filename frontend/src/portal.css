@@ -136,6 +136,7 @@
   margin-bottom: 0.3rem;
 }
 .zc-form input,
+.zc-form textarea,
 .zc-form select {
   width: 100%;
   min-height: 2.85rem;
@@ -517,5 +518,106 @@
   }
   .zc-workspace .zc-rail[data-expanded='true'] nav {
     grid-template-columns: 1fr;
+  }
+}
+
+.zc-pulse {
+  margin: 1rem 0 1.4rem;
+  overflow-wrap: anywhere;
+}
+.zc-pulse progress {
+  width: 100%;
+  accent-color: var(--zc-teal);
+}
+.zc-evidence {
+  padding: 1rem;
+  background: #eef7f6;
+  border-radius: 0.8rem;
+  margin-top: 1rem;
+}
+.zc-evidence p {
+  margin-top: 0.4rem;
+}
+.zc-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+.zc-counts div {
+  background: white;
+  border: 1px solid var(--zc-line);
+  padding: 1rem;
+  border-radius: 0.8rem;
+}
+.zc-counts dd {
+  font-weight: 700;
+  font-size: 1.65rem;
+  color: var(--zc-teal);
+}
+@media print {
+  .zc-global,
+  .zc-rail,
+  .zc-work-footer,
+  button,
+  .zc-skip {
+    display: none !important;
+  }
+  .zc-workspace {
+    display: block;
+    width: 100%;
+  }
+  .zc-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
+
+.zc-quick {
+  display: none;
+}
+.zc-evidence summary {
+  font-weight: 650;
+  color: var(--zc-teal);
+  padding: 0.65rem 0;
+}
+@media screen and (max-width: 700px) and (min-height: 480px) {
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+  .zc-workspace:has(.zc-quick) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  .zc-quick {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    background: white;
+    border-top: 1px solid var(--zc-line);
+    box-shadow: 0 -6px 22px #102b450c;
+    padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
+  }
+  .zc-quick a {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    text-decoration: none;
+    color: var(--zc-muted);
+    font-size: 0.8rem;
+    font-weight: 650;
+    padding: 0.4rem 0;
+    border-radius: 0.65rem;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .zc-quick a.active {
+    color: #075e54;
+    background: #dcf5ec;
+  }
+  .zc-quick a:focus-visible {
+    outline-offset: -2px;
   }
 }

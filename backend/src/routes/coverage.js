@@ -6,6 +6,8 @@ export function coverageRoutes(config) {
   const session = requireSession(config),
     worker = requireRole('worker'),
     admin = requireRole('admin');
+  r.get('/overview', session, worker, c.dashboard);
+  r.get('/admin/operations', session, admin, c.monitoring);
   r.get('/plans', session, c.listPlans(false));
   r.get('/plans/:id', session, c.getPlan(false));
   r.post('/plans/:id/estimate', session, worker, requireJson, c.estimate);

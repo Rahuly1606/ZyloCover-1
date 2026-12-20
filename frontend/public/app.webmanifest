@@ -1,0 +1,9 @@
+{
+  "name": "ZyloCover simulation",
+  "short_name": "ZyloCover",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#102b45",
+  "icons": [{ "src": "/mark.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

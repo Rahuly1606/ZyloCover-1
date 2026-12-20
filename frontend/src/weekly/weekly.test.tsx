@@ -200,6 +200,41 @@ async function calculate() {
 }
 
 describe('weekly worker calculator', () => {
+  it('compares fresh single weeks and excludes a blocked lower price from suggestions', async () => {
+    const compared: string[] = [];
+    mount(<WorkerBenefitCalculator />, (path, opts) => {
+      if (path === '/pricing/plans') return catalog;
+      if (path === '/pricing/quote') {
+        if (opts.data.termWeeks === 4) return quote;
+        expect(opts.data.termWeeks).toBe(1);
+        expect(opts.data.claimFreeWeeks).toBe(0);
+        compared.push(opts.data.planId);
+        const plan = opts.data.planId === lite.id ? lite : standard;
+        return {
+          ...quote,
+          plan,
+          quote: {
+            ...quote.quote,
+            termWeeks: 1,
+            underpriced: false,
+            needsCalibration: plan === lite,
+            affordabilityWarning: false,
+            finalWeeklyPaise: plan === lite ? 4000 : 8000,
+          },
+        };
+      }
+      throw new Error(path);
+    });
+    await calculate();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Compare single-week prices' }),
+    );
+    expect(
+      await screen.findByText(/Standard has the highest daily benefit/),
+    ).toBeVisible();
+    expect(compared).toEqual([lite.id, standard.id]);
+  });
+
   it('uses only the returned quote, explains assumptions, and clears it on choosing a different plan', async () => {
     const requests = mount(<WorkerBenefitCalculator />, (path) => {
       if (path === '/pricing/plans') return catalog;
@@ -340,6 +375,10 @@ describe('weekly pricing administration', () => {
         : watch,
     );
     expect(await screen.findByText(/Mumbai: 3 workers/)).toBeVisible();
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /Mumbai: 3 workers/ }),
+    );
+    expect(screen.getByText(/Combined ceiling/)).toHaveTextContent('300');
     expect(await screen.findByText('Underpriced')).toBeVisible();
     expect(screen.getByText('126.3%')).toBeVisible();
     expect(screen.getByText('Assumed: Air pollution')).toBeVisible();

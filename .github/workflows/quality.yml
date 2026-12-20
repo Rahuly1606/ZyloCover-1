@@ -1,0 +1,58 @@
+name: Application checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      MONGOMS_VERSION: 8.0.9
+      AI_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+          npm ci --prefix tools/browser
+          python -m pip install -r ai/requirements-dev.txt
+      - run: |
+          for app in backend frontend; do
+            npm --prefix "$app" run lint
+            npm --prefix "$app" run format:check
+            if [ "$app" = frontend ]; then npm --prefix frontend test -- --maxWorkers=2 --minWorkers=1; else npm --prefix backend test; fi
+          done
+          npm --prefix frontend run build
+      - run: node --test tools/hosted.test.mjs tools/init-env.test.mjs
+      - run: node tools/resilience.mjs
+      - run: python -m pytest -q
+        working-directory: ai
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: tools/browser
+      - run: |
+          for journey in offline accessibility e2e areas weekly; do
+            node tools/browser/$journey.mjs
+          done
+          for engine in chromium firefox webkit; do
+            BROWSER_ENGINE=$engine node tools/browser/check-responsive.mjs
+            BROWSER_ENGINE=$engine node tools/browser/portal-ui.mjs
+          done
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/init-env.mjs
+      - run: docker compose up --build -d --wait --wait-timeout 240
+      - run: node tools/compose-smoke.mjs
+      - run: node tools/restore-smoke.mjs

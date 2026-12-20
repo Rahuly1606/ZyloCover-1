@@ -100,6 +100,47 @@ describe('account and workspace', () => {
     expect(input).toHaveAttribute('type', 'password');
     expect(input).toHaveValue('demo');
   });
+  it('shows waiting and staleness using the server clock and saved policy location', async () => {
+    endpoint((path) =>
+      path.endsWith('/overview')
+        ? {
+            now: '2026-05-02T10:00:00Z',
+            city: 'Delhi',
+            coverage: {
+              id: 'test',
+              name: 'Demo week',
+              ready: '2026-05-03T10:00:00Z',
+              ends: '2026-05-08T10:00:00Z',
+              renew: false,
+              premium: 8900,
+              daily: 35000,
+              eventLimit: 35000,
+              weeklyLimit: 120000,
+              dailyRemainingPaise: 35000,
+              weeklyRemainingPaise: 100000,
+              annualRemainingPaise: 1180000,
+            },
+            reading: { type: 'rain', windowEnd: '2026-04-30T10:00:00Z' },
+          }
+        : worker,
+    );
+    mount('/worker');
+    expect(
+      await screen.findByRole('heading', { name: 'Waiting period' }),
+    ).toBeVisible();
+    expect(screen.getByText(/Delhi · Weather evidence/)).toBeVisible();
+    expect(screen.getByText(/over a day old/)).toBeVisible();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('value', '100000');
+    expect(screen.getByText(/Weekly renewal off/)).toBeVisible();
+    const setItem = vi.fn();
+    vi.stubGlobal('localStorage', { setItem });
+    const reminder = screen.getByLabelText(
+      'Show a dashboard reminder on this browser',
+    );
+    fireEvent.change(reminder, { target: { value: '48' } });
+    expect(reminder).toHaveValue('48');
+    expect(setItem).toHaveBeenCalledWith('zylo-term-reminder-hours', '48');
+  });
   it('returns focus on Escape from the portal menu', async () => {
     endpoint(() => worker);
     mount('/worker');

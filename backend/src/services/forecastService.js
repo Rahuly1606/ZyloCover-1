@@ -15,7 +15,7 @@ const measured = (value, lower = -Infinity) =>
 const hasWeather = (h) => h.precipitationMm !== null || h.temperatureC !== null;
 const hasParticles = (h) => h.pm25 !== null || h.pm10 !== null;
 
-function nextHours(entry, current) {
+function nextHours(entry, current, partial = false) {
   const start = Math.ceil(current / HOUR) * HOUR;
   const hours = Array.from({ length: HOURS }, (_, index) => {
     const time = start + index * HOUR;
@@ -29,8 +29,8 @@ function nextHours(entry, current) {
       pm10: measured(air?.pm10, 0),
     };
   });
-  // Missing forecast points stay null; a completely unavailable feed is a
-  // 503 for this city, not a 72-hour sequence that appears to predict zeros.
+  // Only explicit partial requests may display a single provider feed.
+  if (partial) return hours.some(hasWeather) || hours.some(hasParticles) ? hours : null;
   return hours.some(hasWeather) && hours.some(hasParticles) ? hours : null;
 }
 
@@ -66,12 +66,17 @@ export function createForecastService({
     for (const city of locations) {
       const weatherHours = weather?.status === 'fulfilled' && weather.value?.get?.(city);
       const airHours = air?.status === 'fulfilled' && air.value?.get?.(city);
-      if (weatherHours instanceof Map && airHours instanceof Map) {
-        const entry = { weather: weatherHours, air: airHours, issued };
-        if (nextHours(entry, issued)) {
+      if (weatherHours instanceof Map || airHours instanceof Map) {
+        const entry = {
+          weather: weatherHours instanceof Map ? weatherHours : new Map(),
+          air: airHours instanceof Map ? airHours : new Map(),
+          issued,
+        };
+        if (nextHours(entry, issued, true)) {
           if (cache.size >= 256 && !cache.has(city)) cache.delete(cache.keys().next().value);
           cache.set(city, entry);
-          retryAt.delete(city);
+          if (nextHours(entry, issued)) retryAt.delete(city);
+          else retryAt.set(city, issued + UNAVAILABLE_RETRY_DELAY);
           continue;
         }
       }
@@ -81,11 +86,13 @@ export function createForecastService({
     }
   }
 
-  function available(city) {
+  function available(city, partial) {
     const entry = cache.get(city);
     const current = now();
     if (!entry || current >= entry.issued + TTL) return null;
-    const hours = nextHours(entry, current);
+    const hours = nextHours(entry, current, partial);
+    if (partial && !nextHours(entry, current) && current >= entry.issued + UNAVAILABLE_RETRY_DELAY)
+      return null;
     if (!hours) return null;
     return {
       kind: 'forecast',
@@ -97,9 +104,9 @@ export function createForecastService({
     };
   }
 
-  async function getForecast(city) {
+  async function getForecast(city, partial = false) {
     if (!isWorkArea(city)) throw new ApiError(400, 'INVALID_CITY', 'Choose a supported city.');
-    const hit = available(city);
+    const hit = available(city, partial);
     if (hit) return hit;
     if ((retryAt.get(city) ?? 0) > now()) throw unavailable();
     const batch = CITIES.includes(city) ? CITIES : [city];
@@ -110,7 +117,7 @@ export function createForecastService({
         refresh(batch).finally(() => inFlight.delete(key)),
       );
     await inFlight.get(key);
-    const forecast = available(city);
+    const forecast = available(city, partial);
     if (!forecast) throw unavailable();
     return forecast;
   }

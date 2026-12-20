@@ -368,6 +368,7 @@ export default function Public() {
         <div className="zc-container zc-split">
           <div>
             <h2>Contact &amp; demo support</h2>
+            <a href="/guide.html">Worker guide · हिन्दी · తెలుగు</a>
             <p>
               For help with this local demo, contact the developer or assessor
               who shared it with you. There is no claims desk or payment

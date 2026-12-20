@@ -221,3 +221,20 @@ test(
     }
   },
 );
+
+test('partial forecasts preserve measured rain without manufacturing air data', async () => {
+  const now = Date.now();
+  const service = createForecastService({
+    now: () => now,
+    client: {
+      weather: async () => new Map([['Mumbai', createSeries(now, { precipitation: 2 })]]),
+      air: async () => {
+        throw new Error('offline');
+      },
+    },
+  });
+  const out = await service.getForecast('Mumbai', true);
+  assert.equal(out.hours[0].precipitationMm, 2);
+  assert.equal(out.hours[0].pm25, null);
+  await assert.rejects(service.getForecast('Mumbai'), { code: 'FORECAST_UNAVAILABLE' });
+});

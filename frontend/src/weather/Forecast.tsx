@@ -33,6 +33,74 @@ const formatValue = (value: number | null, unit: string) =>
     ? 'Unavailable'
     : `${value.toLocaleString('en-IN', { maximumFractionDigits: 1 })} ${unit}`;
 const DAY_HOURS = 24;
+function ShiftPlanner({
+  hours,
+}: {
+  hours: z.infer<typeof forecastSchema>['hours'];
+}) {
+  const [start, setStart] = useState(0),
+    [duration, setDuration] = useState(4);
+  const shift = hours.slice(start, start + duration);
+  const temperatures = shift.flatMap((h) =>
+    h.temperatureC === null ? [] : [h.temperatureC],
+  );
+  const rain = shift.flatMap((h) =>
+    h.precipitationMm === null ? [] : [h.precipitationMm],
+  );
+  return (
+    <details className="zc-evidence">
+      <summary>Plan a shift</summary>
+      <div className="zc-form">
+        <label>
+          First forecast reading (IST)
+          <select
+            value={start}
+            onChange={(e) => setStart(Number(e.target.value))}
+          >
+            {hours.slice(0, 73 - duration).map((h, i) => (
+              <option key={h.timestamp} value={i}>
+                {ist(h.timestamp)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Shift length
+          <select
+            value={duration}
+            onChange={(e) => {
+              const n = Number(e.target.value);
+              setDuration(n);
+              setStart(Math.min(start, 72 - n));
+            }}
+          >
+            {[2, 4, 6, 8, 10, 12].map((n) => (
+              <option key={n} value={n}>
+                {n} hours
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p role="status">
+        Rain total ·{' '}
+        {rain.length === duration
+          ? formatValue(
+              rain.reduce((a, b) => a + b, 0),
+              'mm',
+            )
+          : 'Incomplete'}{' '}
+        · Peak temperature ·{' '}
+        {temperatures.length === duration
+          ? formatValue(Math.max(...temperatures), '°C')
+          : 'Incomplete'}
+      </p>
+      <p className="zc-subnote">
+        These hourly model estimates do not determine eligibility.
+      </p>
+    </details>
+  );
+}
 function Outlook({
   hours,
 }: {
@@ -148,7 +216,10 @@ export default function Forecast() {
     queryKey: ['forecast', user.id, city],
     queryFn: async ({ signal }) => {
       const parsed = forecastSchema.safeParse(
-        await api('/environment/forecast', { params: { city }, signal }),
+        await api('/environment/forecast', {
+          params: { city, partial: '1' },
+          signal,
+        }),
       );
       if (!parsed.success || parsed.data.city !== city)
         throw new Error('Forecast unavailable.');
@@ -197,6 +268,7 @@ export default function Forecast() {
             </time>
             . This is not an observation record.
           </p>
+          <ShiftPlanner key={forecast.data.city} hours={forecast.data.hours} />
           <Field label="Forecast period" className="zc-forecast-period">
             <select
               value={period}
@@ -207,6 +279,12 @@ export default function Forecast() {
               <option value={2}>Hours 49–72</option>
             </select>
           </Field>
+          {forecast.data.hours.some((h) => Object.values(h).includes(null)) && (
+            <p role="status" className="zc-message">
+              Some forecast readings are missing. Unavailable values do not mean
+              zero.
+            </p>
+          )}
           <Outlook
             hours={forecast.data.hours.slice(period * 24, (period + 1) * 24)}
           />

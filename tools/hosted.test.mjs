@@ -401,12 +401,12 @@ test('real FastAPI serves the project /health on loopback with only its key', as
     cwd: spec.cwd,
     env: spec.env,
     stdio: 'ignore',
-    timeout: 5000,
+    timeout: 20000,
   });
   if (probe.status !== 0) return t.skip('local Python with FastAPI and Uvicorn not installed');
   if (!(await available(8000))) return t.skip('loopback port 8000 is occupied');
   mkdirSync(join(f.root, 'ai/app'));
-  for (const file of ['__init__.py', 'main.py', 'security.py'])
+  for (const file of ['__init__.py', 'main.py', 'security.py', 'advisory.py'])
     copyFileSync(join(source, 'ai/app', file), join(f.root, 'ai/app', file));
   await withCli(f, ['ai'], (child) =>
     until(child, () =>

@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { configure, cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+// Allow dynamic route imports to finish on shared CI runners.
+configure({ asyncUtilTimeout: 5000 });
 afterEach(cleanup);

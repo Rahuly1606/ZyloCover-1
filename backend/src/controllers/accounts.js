@@ -19,6 +19,12 @@ export function accountControllers(config) {
       setSessionCookie(res, service.issueToken(user, config), config);
       return ok(req, res, publicUser(user));
     },
+    password: async (req, res) => {
+      input.empty.parse(req.query);
+      await service.changePassword(req.user, input.passwordChange.parse(req.body));
+      clearSessionCookie(res, config);
+      return ok(req, res, { signedOut: true });
+    },
     logout: async (req, res) => {
       input.empty.parse(req.query);
       input.empty.parse(req.body ?? {});

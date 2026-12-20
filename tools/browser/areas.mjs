@@ -88,7 +88,7 @@ await withStack(
         "Guwahati",
       );
       if (process.env.LIVE_FORECAST === "1")
-        await page.getByText("Peak temperature").waitFor();
+        await page.getByText("Peak temperature", { exact: true }).waitFor();
       await noOverflow();
       if (process.env.LIVE_FORECAST === "1") {
         await page.setViewportSize({ width: 390, height: 1080 });

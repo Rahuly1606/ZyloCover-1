@@ -32,7 +32,7 @@ export async function withStack(run,{ai=true}={}) {
   const bp=await port(), ap=await port(), fp=await port();
   const api=`http://127.0.0.1:${bp}`, aiUrl=`http://127.0.0.1:${ap}`, web=`http://127.0.0.1:${fp}`;
   try {
-    rs=await MongoMemoryReplSet.create({binary:{version:process.env.MONGOMS_VERSION||'7.0.24'},replSet:{count:1,name:'rs0',storageEngine:'wiredTiger'}});
+    rs=await MongoMemoryReplSet.create({instanceOpts:[{launchTimeout:60_000}],binary:{version:process.env.MONGOMS_VERSION||'7.0.24'},replSet:{count:1,name:'rs0',storageEngine:'wiredTiger'}});
     const env={...process.env,NODE_ENV:'test',WEATHER_INGEST_ENABLED:'false',OPENAQ_API_KEY:'',MONGO_MODE:'local',MONGO_DB_NAME:'zylo_ephemeral',MONGO_URI:rs.getUri('zylo_ephemeral'),BIND_HOST:'127.0.0.1',PORT:String(bp),JWT_SECRET:randomBytes(48).toString('hex'),AI_INTERNAL_KEY:randomBytes(48).toString('hex'),AI_URL:aiUrl,CORS_ORIGINS:web,API_PROXY_TARGET:api,PYTHONUNBUFFERED:'1'};
     function start(label,cwd,cmd,args) {
       const p=spawn(cmd,args,{cwd:path(cwd),env,stdio:['ignore','pipe','pipe'],windowsHide:true});

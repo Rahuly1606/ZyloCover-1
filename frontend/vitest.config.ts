@@ -4,7 +4,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    testTimeout: 15000,
     setupFiles: ['./src/test/setup.ts'],
+    unstubGlobals: true,
     clearMocks: true,
     restoreMocks: true,
   },

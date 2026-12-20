@@ -1,12 +1,7 @@
-import AuditLog from '../operator/AuditLog';
+import { lazy } from 'react';
 import type { ComponentType } from 'react';
-import Marketplace from '../cover/Marketplace';
-import PlanDetail from '../cover/PlanDetail';
 import { Policies, PolicyDetail } from '../cover/Policies';
-import AdminPlans from '../cover/AdminPlans';
 import ProfilePage from '../account/ProfilePage';
-import Simulator from '../weather/Simulator';
-import Forecast from '../weather/Forecast';
 import {
   WorkerBenefitCalculator,
   AdminWeeklyPricing,
@@ -19,6 +14,17 @@ import {
   EventDetail,
   EventMonitor,
 } from '../weather/ObservationPages';
+
+const Support = lazy(() => import('../operator/Support'));
+const Security = lazy(() => import('../account/Security'));
+const Workers = lazy(() => import('../operator/Workers'));
+const AuditLog = lazy(() => import('../operator/AuditLog'));
+const Marketplace = lazy(() => import('../cover/Marketplace'));
+const PlanDetail = lazy(() => import('../cover/PlanDetail'));
+const AdminPlans = lazy(() => import('../cover/AdminPlans'));
+const Simulator = lazy(() => import('../weather/Simulator'));
+const Forecast = lazy(() => import('../weather/Forecast'));
+
 /** Feature pages use the authenticated user via useOutletContext<User>().
  * Register routes here so navigation cannot link to a missing screen.
  * Use nav:false for parameterized detail routes. */
@@ -29,6 +35,12 @@ export interface PortalFeature {
   nav?: boolean;
 }
 export const workerFeatures: PortalFeature[] = [
+  {
+    path: 'security',
+    label: 'Account security',
+    Component: Security,
+    nav: false,
+  },
   { path: 'plans', label: 'Plan marketplace', Component: Marketplace },
   {
     path: 'benefit-calculator',
@@ -66,9 +78,18 @@ export const workerFeatures: PortalFeature[] = [
     label: '72-hour forecast',
     Component: Forecast,
   },
+  { path: 'support', label: 'Support desk', Component: Support },
   { path: 'profile', label: 'Work profile', Component: ProfilePage },
 ];
 export const adminFeatures: PortalFeature[] = [
+  {
+    path: 'security',
+    label: 'Account security',
+    Component: Security,
+    nav: false,
+  },
+  { path: 'support', label: 'Support desk', Component: Support },
+  { path: 'workers', label: 'Worker accounts', Component: Workers },
   { path: 'audit', label: 'Audit log', Component: AuditLog },
   { path: 'simulator', label: 'Event simulator', Component: Simulator },
   { path: 'events', label: 'Event monitor', Component: EventMonitor },

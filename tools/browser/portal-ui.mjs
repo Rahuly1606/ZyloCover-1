@@ -65,6 +65,14 @@ await withStack(
         if (role === "admin") {
           await p.getByRole("link", { name: /Track events/ }).click();
           await p.waitForURL("**/admin/events");
+          await p.goto("/admin/workers");
+          await p.getByLabel("Worker email").fill("mira@zylo.example");
+          await p.getByRole("button", { name: "Search workers" }).click();
+          await p
+            .getByRole("button", { name: "Disable access for mira@zylo.example" })
+            .click();
+          await p.getByRole("dialog").waitFor();
+          await p.keyboard.press("Escape");
         } else {
           await menu.press("Enter");
           await p
@@ -74,6 +82,20 @@ await withStack(
           await p.waitForFunction(
             () => document.activeElement.id === "main-content",
           );
+        }
+        await p.goto("/" + role + "/support");
+        if (role === "worker") {
+          await p.getByLabel("What happened?").fill("Missing observation");
+          await p.getByRole("button", { name: "Open ticket" }).click();
+          await p.getByText("Missing observation").waitFor();
+        } else {
+          await p
+            .getByLabel(/Final response to ticket/)
+            .fill("Observation checked");
+          await p
+            .getByRole("button", { name: "Send response and close" })
+            .click();
+          await p.getByText("Observation checked", { exact: false }).waitFor();
         }
         await ctx.close();
         console.log(

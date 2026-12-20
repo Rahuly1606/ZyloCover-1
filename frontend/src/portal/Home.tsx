@@ -9,6 +9,7 @@ import {
 import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import { occupationText, type User } from '../account/session';
 import { Card } from '../ui';
+import { CoveragePanel, OperationsPanel } from './Pulse';
 import { LatestPayout } from '../payments/Payouts';
 
 export default function Home() {
@@ -19,6 +20,7 @@ export default function Home() {
       <section className="zc-panel-body">
         <h1>Operator overview</h1>
         <p className="zc-lead">Signed in as {user.displayName}.</p>
+        <OperationsPanel id={user.id} />
         <div className="zc-desk-links">
           {(
             [
@@ -95,6 +97,7 @@ export default function Home() {
           </div>
         </section>
       )}
+      <CoveragePanel id={user.id} />
       <div className="zc-summary">
         <div>
           <LatestPayout />

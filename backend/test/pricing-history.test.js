@@ -239,6 +239,7 @@ test('disposable Mongo holds a validated compact archive and a failed retry pres
     })),
   };
   const rs = await MongoMemoryReplSet.create({
+    instanceOpts: [{ launchTimeout: 60_000 }],
     binary: { version: '7.0.24' },
     replSet: { count: 1 },
   });

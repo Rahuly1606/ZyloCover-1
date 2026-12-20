@@ -82,6 +82,11 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               : 'Use the email and password for your worker or operator account.'}
           </p>
         </div>
+        {!isNew && loc.state?.changed && (
+          <p role="status" className="zc-message">
+            Password updated. Sign in again on each device.
+          </p>
+        )}
         {!isNew && loc.state?.expired && (
           <p className="zc-message" role="status">
             Your session has ended. Sign in to continue.

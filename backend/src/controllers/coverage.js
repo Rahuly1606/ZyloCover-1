@@ -55,6 +55,17 @@ export const draft = async (req, res) => {
     201,
   );
 };
+import { overview, operations } from '../services/overview.js';
+export const dashboard = async (req, res) => {
+  noQuery(req);
+  res.set('Cache-Control', 'private, no-store');
+  return ok(req, res, await overview(req.user));
+};
+export const monitoring = async (req, res) => {
+  noQuery(req);
+  res.set('Cache-Control', 'private, no-store');
+  return ok(req, res, await operations());
+};
 export const listPolicies = (req, res) =>
   list(req, res, policies.listPolicies(req.user, v.policyList.parse(req.query)));
 export const getPolicy = async (req, res) => {

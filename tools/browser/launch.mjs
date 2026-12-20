@@ -1,6 +1,8 @@
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 
-// Uses Playwright's version-matched Chromium headless shell, not a system browser.
 export function launchBrowser() {
-  return chromium.launch({headless:true});
+  const engine = process.env.BROWSER_ENGINE || 'chromium';
+  const browsers = { chromium, firefox, webkit };
+  if (!Object.hasOwn(browsers, engine)) throw new Error('Unsupported browser engine');
+  return browsers[engine].launch({ headless: true });
 }

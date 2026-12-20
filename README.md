@@ -6,6 +6,8 @@ A delivery rider can lose a working day to heavy rain, heat or severe pollution.
 
 ---
 
+See the [worker and operator release guide](docs/portal-release.md) for coverage balances, the shift planner, support tickets, offline help and verification steps.
+
 ## Table of contents
 
 - [Project description and features](#project-description-and-features)

@@ -1,3 +1,4 @@
+import * as support from '../controllers/support.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { accountControllers } from '../controllers/accounts.js';
@@ -27,7 +28,11 @@ export function accountRoutes(config) {
   };
   r.post('/auth/register', noStore, authLimit, requireJson, c.register);
   r.post('/auth/login', noStore, authLimit, requireJson, c.login);
+  r.post('/auth/password', session, authLimit, requireJson, c.password);
   r.post('/auth/logout', session, c.logout);
+  r.get('/support', session, noStore, support.list);
+  r.post('/support', session, requireRole('worker'), noStore, requireJson, support.create);
+  r.patch('/support/:id', session, admin, noStore, requireJson, support.resolve);
   r.get('/me', session, c.me);
   r.patch('/me/profile', session, requireRole('worker'), requireJson, c.profile);
   r.get('/admin/workers', session, admin, c.workers);

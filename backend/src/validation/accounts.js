@@ -15,6 +15,9 @@ export const registerInput = z.strictObject({
   email,
   password: password.refine((s) => s.length >= 12, 'Use at least 12 characters'),
 });
+export const passwordChange = z
+  .strictObject({ current: password, replacement: registerInput.shape.password })
+  .refine((v) => v.current !== v.replacement, 'Choose a different password');
 export const loginInput = z.strictObject({ email, password });
 export const profileInput = z.strictObject({
   occupation: z.enum(OCCUPATIONS),

@@ -12,6 +12,7 @@ export const randomPassword = () => randomBytes(18).toString('base64url');
 export async function startFixture() {
   // Never connect to an externally configured MONGO_URI, even by accident.
   const rs = await MongoMemoryReplSet.create({
+    instanceOpts: [{ launchTimeout: 60_000 }],
     binary: { version: process.env.MONGOMS_VERSION || '7.0.24' },
     replSet: { count: 1, name: 'rs0', storageEngine: 'wiredTiger' },
   });

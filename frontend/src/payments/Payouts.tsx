@@ -157,8 +157,26 @@ function Calculation({ p }: { p: Payout }) {
       ];
     },
   );
+  const limits = Object.keys(inputs).filter(
+    (k) => k.endsWith('RemainingPaise') && c?.[k] === p.amountPaise,
+  );
   return rows.length ? (
-    <Rows rows={rows} />
+    <>
+      {typeof p.amountPaise === 'number' &&
+        typeof c?.uncappedPaise === 'number' &&
+        c.uncappedPaise > p.amountPaise &&
+        limits.length > 0 && (
+          <p>
+            The severity benefit of {inr(c.uncappedPaise)} was limited to{' '}
+            {inr(p.amountPaise)} by the following balances —{' '}
+            {limits.map((k) => inputs[k]!.toLowerCase()).join(', ')}.
+          </p>
+        )}
+      <Rows rows={rows} />
+      <Button variant="secondary" onClick={() => window.print()}>
+        Print payout history
+      </Button>
+    </>
   ) : (
     <p className="zc-subnote">
       No calculation inputs recorded for this payout.

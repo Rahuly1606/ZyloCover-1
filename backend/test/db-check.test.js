@@ -31,6 +31,7 @@ test('CLI refuses an invalid hosted target with only a sanitized failure categor
 
 test('native check reads only _id in an aborted transaction on the named disposable replica DB', async () => {
   const rs = await MongoMemoryReplSet.create({
+    instanceOpts: [{ launchTimeout: 60_000 }],
     binary: { version: process.env.MONGOMS_VERSION || '7.0.24' },
     replSet: { count: 1 },
   });

@@ -81,6 +81,30 @@ export async function login({ email, password }) {
   if (!matches || !user || user.disabled) throw rejectedLogin();
   return user;
 }
+export async function changePassword(actor, { current, replacement }) {
+  const filter = { _id: actor._id, authVersion: actor.authVersion, disabled: false };
+  const user = await User.findOne(filter).select('+passwordHash');
+  if (!user || !(await bcrypt.compare(current, user.passwordHash)))
+    throw new ApiError(403, 'PASSWORD_MISMATCH', 'Check your current password.');
+  const passwordHash = await bcrypt.hash(replacement, BCRYPT_COST);
+  await mongoose.connection.transaction(async (session) => {
+    const changed = await User.updateOne(
+      filter,
+      { $set: { passwordHash }, $inc: { authVersion: 1 } },
+      { session },
+    );
+    if (changed.modifiedCount !== 1) throw unauthenticated();
+    await appendAudit(
+      {
+        actorId: actor._id,
+        action: 'user.password_changed',
+        entityType: 'user',
+        entityId: actor._id,
+      },
+      session,
+    );
+  });
+}
 export async function revokeSessions(actor) {
   // A monotonic version invalidates all previous cookies, including other devices.
   await mongoose.connection.transaction(async (session) => {

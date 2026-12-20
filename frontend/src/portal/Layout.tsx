@@ -19,7 +19,7 @@ import {
   LogOut,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { api, ApiProblem, errorText } from '../api';
@@ -43,6 +43,7 @@ const icons: Record<string, LucideIcon> = {
   conditions: MapPin,
   forecast: CloudSun,
   profile: UserRound,
+  workers: UserRound,
   audit: ScrollText,
   simulator: CloudLightning,
   events: Radio,
@@ -171,6 +172,13 @@ export default function PortalLayout({ role }: { role: User['role'] }) {
         <div className="zc-identity">
           <p>{user.displayName}</p>
           <small>{user.email}</small>
+          <Link
+            className="zc-inline-link"
+            to={base + '/security'}
+            onClick={() => setExpanded(false)}
+          >
+            Account security
+          </Link>
           <Button
             type="button"
             onClick={() => signout.mutate()}
@@ -192,12 +200,37 @@ export default function PortalLayout({ role }: { role: User['role'] }) {
         id="main-content"
         key={user.id}
       >
-        <Outlet context={user} />
+        <Suspense fallback={<p role="status">Loading workspace…</p>}>
+          <Outlet context={user} />
+        </Suspense>
         <footer className="zc-work-footer">
           <span>No real money is collected or paid.</span>
+          <a href="/guide.html">Worker guide · हिन्दी · తెలుగు</a>
           <Link to="/status">Service status</Link>
         </footer>
       </main>
+      {role === 'worker' && !expanded && (
+        <nav aria-label="Quick access" className="zc-quick">
+          {(
+            [
+              ['', LayoutDashboard, 'Home'],
+              ['/policies', ShieldCheck, 'Cover'],
+              ['/forecast', CloudSun, 'Weather'],
+              ['/payouts', Wallet, 'Payouts'],
+            ] as const
+          ).map(([path, Icon, label]) => (
+            <NavLink
+              key={path}
+              end
+              to={base + path}
+              onClick={() => window.scrollTo(0, 0)}
+            >
+              <Icon size={19} aria-hidden />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }

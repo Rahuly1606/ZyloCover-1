@@ -57,6 +57,10 @@ await withStack(async({web,env})=>{
     await w.getByRole('heading',{name:'Simulated payout schedule'}).waitFor();
     await noOverflow(w);
     await record(w,'weekly-receipt-mobile.png');
+    await w.getByRole('button',{name:'Compare single-week prices'}).click();
+    await w.getByText(/Enter both daily and weekly earnings to rank/).waitFor();
+    await noOverflow(w);
+    await w.getByRole('button',{name:'Select Lite for a new quote'}).waitFor();
     const [historyResponse]=await Promise.all([
       w.waitForResponse(r=>new URL(r.url()).pathname===endpoint('/pricing/backtest')),
       w.getByRole('button',{name:'Run historical backtest'}).click(),

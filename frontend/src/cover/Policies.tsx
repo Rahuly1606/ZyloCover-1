@@ -274,6 +274,9 @@ function PolicyRecord({ id }: { id: string }) {
                   title="Saved simulated premium"
                 />
                 <TermsSheet terms={p.snapshot.terms} />
+                <Button variant="secondary" onClick={() => window.print()}>
+                  Print or save policy as PDF
+                </Button>
               </>
             )}
             <Modal
